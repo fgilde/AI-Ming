@@ -85,7 +85,7 @@ public partial class ToolActionEditDialog : BaseDialog
             _action.Condition = carryGuard;
             _action.BeginEdit();
             BuildFields();
-        }, dropdown => dropdown.BorderBrush = dropdown.Background = Brushes.Transparent);
+        }, dropdown => dropdown.BorderBrush = dropdown.Background = Brushes.Transparent).WithInfo(Locale.ToolActionTypeInfo);
         _buildingType = false;
     }
 
@@ -95,14 +95,14 @@ public partial class ToolActionEditDialog : BaseDialog
         switch (_action)
         {
             case MoveMouseAction mv:
-                AddBool(FieldsHost, Locale.ToolMoveRelative, mv, nameof(MoveMouseAction.Relative));
-                AddText(FieldsHost, Locale.ToolMoveX, mv, nameof(MoveMouseAction.X));
-                AddText(FieldsHost, Locale.ToolMoveY, mv, nameof(MoveMouseAction.Y));
+                AddBool(FieldsHost, Locale.ToolMoveRelative, mv, nameof(MoveMouseAction.Relative), info: Locale.ToolMoveRelativeInfo);
+                AddText(FieldsHost, Locale.ToolMoveX, mv, nameof(MoveMouseAction.X), info: Locale.ToolMoveXYInfo);
+                AddText(FieldsHost, Locale.ToolMoveY, mv, nameof(MoveMouseAction.Y), info: Locale.ToolMoveXYInfo);
                 break;
 
             case ClickAction c:
                 FieldsHost.AddDropdown(Locale.ToolClickButton, c.Button, v => c.Button = v);
-                FieldsHost.AddDropdown(Locale.ToolPressMode, c.Mode, v => c.Mode = v);
+                FieldsHost.AddDropdown(Locale.ToolPressMode, c.Mode, v => c.Mode = v).WithInfo(Locale.ToolPressModeInfo);
                 break;
 
             case SendKeysAction sk:
@@ -112,34 +112,34 @@ public partial class ToolActionEditDialog : BaseDialog
                 {
                     m.AllowDuplicates = true;
                     m.CanRecordSequence = true;
-                });
+                }).WithInfo(Locale.ToolSendKeysInfo);
                 mkc.Keys = sk.Keys;
-                FieldsHost.AddDropdown(Locale.ToolSendExecutionMode, sk.ExecutionMode, v => sk.ExecutionMode = v);
-                FieldsHost.AddDropdown(Locale.ToolPressMode, sk.Mode, v => sk.Mode = v);
+                FieldsHost.AddDropdown(Locale.ToolSendExecutionMode, sk.ExecutionMode, v => sk.ExecutionMode = v).WithInfo(Locale.ToolSendExecutionModeInfo);
+                FieldsHost.AddDropdown(Locale.ToolPressMode, sk.Mode, v => sk.Mode = v).WithInfo(Locale.ToolPressModeInfo);
                 break;
 
             case RunExeAction r:
                 AddText(FieldsHost, Locale.ToolExePath, r, nameof(RunExeAction.Path), browse: true);
                 AddText(FieldsHost, Locale.ToolExeArgs, r, nameof(RunExeAction.Args));
-                AddBool(FieldsHost, Locale.ToolExeAsAdmin, r, nameof(RunExeAction.AsAdmin));
-                AddBool(FieldsHost, Locale.ToolExeWaitForExit, r, nameof(RunExeAction.WaitForExit));
+                AddBool(FieldsHost, Locale.ToolExeAsAdmin, r, nameof(RunExeAction.AsAdmin), info: Locale.ToolExeAsAdminInfo);
+                AddBool(FieldsHost, Locale.ToolExeWaitForExit, r, nameof(RunExeAction.WaitForExit), info: Locale.ToolExeWaitForExitInfo);
                 break;
 
             case DelayAction d:
-                AddText(FieldsHost, Locale.ToolDelayMs, d, nameof(DelayAction.Milliseconds));
+                AddText(FieldsHost, Locale.ToolDelayMs, d, nameof(DelayAction.Milliseconds), info: Locale.ToolDelayMsInfo);
                 break;
 
             case SetVarAction sv:
-                AddText(FieldsHost, Locale.ToolSetVarName, sv, nameof(SetVarAction.Name));
-                AddText(FieldsHost, Locale.ToolSetVarValue, sv, nameof(SetVarAction.Value));
+                AddText(FieldsHost, Locale.ToolSetVarName, sv, nameof(SetVarAction.Name), info: Locale.ToolSetVarInfo);
+                AddText(FieldsHost, Locale.ToolSetVarValue, sv, nameof(SetVarAction.Value), info: Locale.ToolSetVarInfo);
                 break;
 
             case HttpRequestAction h:
                 FieldsHost.AddDropdown(Locale.ToolHttpMethod, h.Method, v => h.Method = v);
                 AddText(FieldsHost, Locale.ToolHttpUrl, h, nameof(HttpRequestAction.Url));
-                AddText(FieldsHost, Locale.ToolHttpBody, h, nameof(HttpRequestAction.Body));
-                AddText(FieldsHost, Locale.ToolHttpHeaders, h, nameof(HttpRequestAction.Headers));
-                AddText(FieldsHost, Locale.ToolHttpStoreVar, h, nameof(HttpRequestAction.StoreVar));
+                AddText(FieldsHost, Locale.ToolHttpBody, h, nameof(HttpRequestAction.Body), info: Locale.ToolHttpBodyInfo);
+                AddText(FieldsHost, Locale.ToolHttpHeaders, h, nameof(HttpRequestAction.Headers), info: Locale.ToolHttpHeadersInfo);
+                AddText(FieldsHost, Locale.ToolHttpStoreVar, h, nameof(HttpRequestAction.StoreVar), info: Locale.ToolHttpStoreVarInfo);
                 break;
         }
 
@@ -180,14 +180,14 @@ public partial class ToolActionEditDialog : BaseDialog
         });
 
         var cond = _action.Condition;
-        FieldsHost.AddDropdown(Locale.ToolGuardOperator, cond.Op, v => cond.Op = v);
-        AddText(FieldsHost, Locale.ToolGuardLeft, cond, nameof(ToolCondition.Left));
-        AddText(FieldsHost, Locale.ToolGuardRight, cond, nameof(ToolCondition.Right));
+        FieldsHost.AddDropdown(Locale.ToolGuardOperator, cond.Op, v => cond.Op = v).WithInfo(Locale.ToolGuardInfo);
+        AddText(FieldsHost, Locale.ToolGuardLeft, cond, nameof(ToolCondition.Left), info: Locale.ToolGuardInfo);
+        AddText(FieldsHost, Locale.ToolGuardRight, cond, nameof(ToolCondition.Right), info: Locale.ToolGuardInfo);
     }
 
-    private static void AddText(StackPanel host, string label, object source, string prop, bool browse = false)
+    private static void AddText(StackPanel host, string label, object source, string prop, bool browse = false, string? info = null)
     {
-        host.Add<Label>(l =>
+        var title = host.Add<Label>(l =>
         {
             l.Content = label;
             l.FontSize = 13;
@@ -195,6 +195,7 @@ public partial class ToolActionEditDialog : BaseDialog
             l.Margin = new Thickness(2, 6, 0, 2);
             l.Foreground = PowerAimUIExtensions.LookupBrush("FluentTextPrimary", Colors.White);
         });
+        if (info != null) title.WithInfo(info);
 
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -232,7 +233,7 @@ public partial class ToolActionEditDialog : BaseDialog
         host.Children.Add(row);
     }
 
-    private static void AddBool(StackPanel host, string label, object source, string prop)
+    private static void AddBool(StackPanel host, string label, object source, string prop, string? info = null)
     {
         var tgl = new AToggle
         {
@@ -247,6 +248,7 @@ public partial class ToolActionEditDialog : BaseDialog
             Mode = BindingMode.TwoWay,
             UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
         });
+        if (info != null) tgl.WithInfo(info);
         host.Children.Add(tgl);
     }
 

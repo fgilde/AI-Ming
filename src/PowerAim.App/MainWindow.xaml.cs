@@ -295,6 +295,7 @@ public partial class MainWindow
         });
         TopCenterGrid.AddToggleWithKeyBind(Locale.GlobalActive, nameof(Locale.GlobalActive), BindingManager, toggle =>
         {
+            toggle.WithInfo(Locale.GlobalActiveInfo);
             toggle.BindTo(() => AppConfig.Current.ToggleState.GlobalActive);
             toggle.Changed += (s, e) => SetActive(e.Value);
         }, border => border.Background = Brushes.Transparent, changer =>

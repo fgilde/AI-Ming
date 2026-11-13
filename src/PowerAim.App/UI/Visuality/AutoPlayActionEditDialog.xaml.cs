@@ -42,14 +42,14 @@ namespace PowerAim.UI.Visuality
             }, dropdown =>
             {
                 dropdown.BorderBrush = dropdown.Background = Brushes.Transparent;
-                dropdown.ToolTip = Locale.ActionTypeTooltip;
+                dropdown.WithInfo(Locale.ActionTypeTooltip);
             });
 
             // Duration slider (mainly for Instant actions)
             DurationPanel.AddSlider(Locale.TapDuration, Locale.Seconds, 0.01, 0.05, 0.01, 1).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;
-                slider.ToolTip = Locale.TapDurationTooltip;
+                slider.WithInfo(Locale.TapDurationTooltip);
             }).BindTo(() => Action.Duration);
         }
 

@@ -99,17 +99,17 @@ namespace PowerAim.UI.UILibrary
         private void BuildLegacyPanel()
         {
             LegacyPanel.Children.Clear();
-            LegacyPanel.AddSlider(Locale.HoldTime,        Locale.Milliseconds, 1, 1, 1, 1000, true).BindTo(() => Profile!.HoldTime);
-            LegacyPanel.AddSlider(Locale.FireRate,        Locale.Milliseconds, 1, 1, 1, 5000, true).BindTo(() => Profile!.FireRate);
-            LegacyPanel.AddSlider(Locale.YRecoilUpDown,   Locale.Move,         1, 1, -1000, 1000, true).BindTo(() => Profile!.YRecoil);
-            LegacyPanel.AddSlider(Locale.XRecoilLeftRight,Locale.Move,         1, 1, -1000, 1000, true).BindTo(() => Profile!.XRecoil);
+            LegacyPanel.AddSlider(Locale.HoldTime,        Locale.Milliseconds, 1, 1, 1, 1000, true).WithInfo(Locale.AntiRecoilHoldTimeInfo).BindTo(() => Profile!.HoldTime);
+            LegacyPanel.AddSlider(Locale.FireRate,        Locale.Milliseconds, 1, 1, 1, 5000, true).WithInfo(Locale.AntiRecoilFireRateInfo).BindTo(() => Profile!.FireRate);
+            LegacyPanel.AddSlider(Locale.YRecoilUpDown,   Locale.Move,         1, 1, -1000, 1000, true).WithInfo(Locale.AntiRecoilYInfo).BindTo(() => Profile!.YRecoil);
+            LegacyPanel.AddSlider(Locale.XRecoilLeftRight,Locale.Move,         1, 1, -1000, 1000, true).WithInfo(Locale.AntiRecoilXInfo).BindTo(() => Profile!.XRecoil);
         }
 
         private void BuildImageBasedPanel()
         {
             ImageBasedPanel.Children.Clear();
             ImageBasedPanel.AddSlider(Locale.AntiRecoilStrength, Locale.Amount, 0.05, 0.05, 0, 1.5)
-                .InitWith(s => s.ToolTip = Locale.AntiRecoilStrengthHelp)
+                .InitWith(s => s.WithInfo(Locale.AntiRecoilStrengthHelp))
                 .BindTo(() => Profile!.AutoStrength);
         }
 
@@ -134,13 +134,13 @@ namespace PowerAim.UI.UILibrary
             combo.SelectionChanged += PatternCombo_SelectionChanged;
             PatternPanel.Children.Add(label);
             PatternPanel.Children.Add(combo);
-            PatternPanel.AddSlider(Locale.AntiRecoilStrength, Locale.Amount, 0.05, 0.05, 0, 3)
+            PatternPanel.AddSlider(Locale.AntiRecoilStrength, Locale.Amount, 0.05, 0.05, 0, 3).WithInfo(Locale.AntiRecoilPatternStrengthInfo)
                 .BindTo(() => Profile!.PatternStrength);
             // Loop-on-hold toggle. Defaults true on the profile, so the visible state matches a
             // freshly-created profile out of the box. Disabling it restores the previous "freeze
             // at last sample" behaviour for one-shot patterns covering the whole mag.
             PatternPanel.AddToggle(Locale.AntiRecoilLoopPattern,
-                    t => t.ToolTip = Locale.AntiRecoilLoopPatternTooltip)
+                    t => t.WithInfo(Locale.AntiRecoilLoopPatternTooltip))
                 .BindTo(() => Profile!.LoopPattern);
 
             var patterns = AppConfig.Current?.AntiRecoilSettings?.Patterns;
@@ -156,10 +156,10 @@ namespace PowerAim.UI.UILibrary
         {
             NeuralPanel.Children.Clear();
             NeuralPanel.AddSlider(Locale.AntiRecoilStrength, Locale.Amount, 0.05, 0.05, 0, 2.0)
-                .InitWith(s => s.ToolTip = Locale.SmartNeuralStrengthHelp)
+                .InitWith(s => s.WithInfo(Locale.SmartNeuralStrengthHelp))
                 .BindTo(() => Profile!.NeuralStrength);
             NeuralPanel.AddSlider(Locale.SmartNeuralConfidence, Locale.Amount, 0.05, 0.05, 0, 1.0)
-                .InitWith(s => s.ToolTip = Locale.SmartNeuralConfidenceHelp)
+                .InitWith(s => s.WithInfo(Locale.SmartNeuralConfidenceHelp))
                 .BindTo(() => Profile!.NeuralConfidenceThreshold);
         }
 

@@ -46,7 +46,7 @@ public partial class MainWindow
 
         var keybind = AppConfig.Current.BindingSettings;
         AimAssist.AddTitle(Locale.AimAssist, true);
-        AimAssist.AddToggleWithKeyBind(Locale.AimAssist, nameof(Locale.AimAssist), BindingManager).BindTo(() => AppConfig.Current.ToggleState.AimAssist).BindActiveStateColor(AimAssist);
+        AimAssist.AddToggleWithKeyBind(Locale.AimAssist, nameof(Locale.AimAssist), BindingManager).WithInfo(Locale.AimAssistInfo).BindTo(() => AppConfig.Current.ToggleState.AimAssist).BindActiveStateColor(AimAssist);
 
         // The aim KEY, EMA smoothing and prediction settings used to live here as globals. They are now
         // PER-PROFILE (each profile carries its own aim key + feel) and edited in the profile page, so
@@ -61,7 +61,7 @@ public partial class MainWindow
         var aimProfileList = new global::PowerAim.UI.UILibrary.AimProfileList { Margin = new Thickness(4) };
         aimProfileList.BindTo(() => AppConfig.Current.AimSettings.Profiles);
         AimAssist.Children.Add(aimProfileList);
-        AimAssist.AddButton(Locale.LiveTuning, b => b.ToolTip = Locale.LiveTuningDescription).Reader.Click += (_, _) =>
+        AimAssist.AddButton(Locale.LiveTuning, b => b.WithInfo(Locale.LiveTuningInfo)).Reader.Click += (_, _) =>
             PowerAim.UI.Visuality.LiveTuningWindow.Open(this);
 
         AimAssist.AddSeparator();
@@ -72,12 +72,12 @@ public partial class MainWindow
         #region Model Settings
 
         ModelSettings.AddTitle(Locale.ModelSettings);
-        ModelSettings.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.ModelSwitchKeybind), () => keybind.ModelSwitchKeybind, BindingManager);
+        ModelSettings.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.ModelSwitchKeybind), () => keybind.ModelSwitchKeybind, BindingManager).WithInfo(Locale.ModelSwitchKeybindInfo);
         ModelSettings.AddCredit("", Locale.ModelKeyBindHelp);
 
         // Image-size override (only used for dynamic-shape models)
         ModelSettings.AddSlider(Locale.ImageSizeOverride, Locale.Pixels, 32, 32, 192, 1280)
-            .InitWith(s => s.ToolTip = Locale.ImageSizeOverrideHelp)
+            .InitWith(s => s.WithInfo(Locale.ImageSizeOverrideHelp))
             .BindTo(() => AppConfig.Current.SliderSettings.ImageSize);
 
         // Execution provider + precision. Changing either reloads the model so it takes effect. Auto
@@ -124,7 +124,7 @@ public partial class MainWindow
                 AppConfig.Current.AISettings.PreferredExecutionProvider = v;
                 LoadModel();
             },
-            d => d.ToolTip = Locale.ExecutionProviderHelp);
+            d => d.WithInfo(Locale.ExecutionProviderHelp));
         ModelSettings.AddDropdown(Locale.ModelPrecisionLabel, AppConfig.Current.AISettings.Precision,
             v =>
             {
@@ -132,7 +132,7 @@ public partial class MainWindow
                 AppConfig.Current.AISettings.Precision = v;
                 LoadModel();
             },
-            d => d.ToolTip = Locale.ModelPrecisionHelp);
+            d => d.WithInfo(Locale.ModelPrecisionHelp));
         _buildingModelDropdowns = false;
 
         // CUDA / TensorRT setup assistant — CUDA build only (the DirectML build can't target TensorRT).
@@ -140,14 +140,14 @@ public partial class MainWindow
         // download, or NVIDIA's page). LoadModel is passed so it can reload after setup / a provider swap.
         if (PowerAim.AI.TensorRtRuntime.SupportedInThisBuild())
         {
-            ModelSettings.AddButton(Locale.CudaSetupOpen).Reader.Click += (_, _) =>
+            ModelSettings.AddButton(Locale.CudaSetupOpen).WithInfo(Locale.CudaSetupOpenInfo).Reader.Click += (_, _) =>
                 new PowerAim.UI.Visuality.CudaSetupDialog(() => LoadModel()) { Owner = this }.ShowDialog();
         }
 
         // Run Performance Benchmark — while it runs (can take a while: it samples several image sizes),
         // turn the button itself into the progress indicator: disable it + swap its caption to "running",
         // then restore. (RunBenchmarkClick has no per-step progress to show a determinate bar.)
-        var benchBtn = ModelSettings.AddButton(Locale.RunBenchmark);
+        var benchBtn = ModelSettings.AddButton(Locale.RunBenchmark).WithInfo(Locale.RunBenchmarkInfo);
         benchBtn.Reader.Click += async (_, _) =>
         {
             var original = benchBtn.Text;
@@ -164,7 +164,7 @@ public partial class MainWindow
         #region Config Settings
 
         ConfigSettings.AddTitle(Locale.ConfigSettings);
-        ConfigSettings.AddButton(Locale.SaveConfig).Reader.Click += (s, e) => new ConfigSaver { Owner = this }.ShowDialog();
+        ConfigSettings.AddButton(Locale.SaveConfig).WithInfo(Locale.SaveConfigInfo).Reader.Click += (s, e) => new ConfigSaver { Owner = this }.ShowDialog();
         ConfigSettings.AddSeparator();
 
         #endregion
@@ -174,28 +174,28 @@ public partial class MainWindow
 
         PredictionConfig.AddTitle(Locale.PredictionConfig, true);
         // PredictionMethod is now per-profile (legacy-path feel) — edited in the aim profile page.
-        PredictionConfig.AddDropdown(Locale.DetectionAreaType, AppConfig.Current.DropdownState.DetectionAreaType, v => AppConfig.Current.DropdownState.DetectionAreaType = v);
+        PredictionConfig.AddDropdown(Locale.DetectionAreaType, AppConfig.Current.DropdownState.DetectionAreaType, v => AppConfig.Current.DropdownState.DetectionAreaType = v).WithInfo(Locale.DetectionAreaTypeInfo);
         PredictionConfig.AddSlider(Locale.MaxInferenceFPS, Locale.FPS, 1, 5, 0, 240)
-            .InitWith(s => s.ToolTip = Locale.MaxInferenceFPSHelp)
+            .InitWith(s => s.WithInfo(Locale.MaxInferenceFPSHelp))
             .BindTo(() => AppConfig.Current.SliderSettings.MaxInferenceFPS);
-        PredictionConfig.AddButton(Locale.TargetClassesButton).Reader.Click += (_, _) =>
+        PredictionConfig.AddButton(Locale.TargetClassesButton).WithInfo(Locale.TargetClassesInfo).Reader.Click += (_, _) =>
         {
             var classes = FileManager.AIManager?.PredictionLogic?.ModelClasses
                           ?? new Dictionary<int, string>();
             new TargetClassDialog(classes) { Owner = this }.ShowDialog();
         };
-        PredictionConfig.AddButton(Locale.DetectionMasksMenuItem).Reader.Click += (_, _) =>
+        PredictionConfig.AddButton(Locale.DetectionMasksMenuItem).WithInfo(Locale.DetectionMasksInfo).Reader.Click += (_, _) =>
         {
             new DetectionMasksDialog { Owner = this }.ShowDialog();
         };
-        PredictionConfig.AddButton(Locale.TeamColorFilter, b => b.ToolTip = Locale.TeamColorFilterDescription).Reader.Click += (_, _) =>
+        PredictionConfig.AddButton(Locale.TeamColorFilter, b => b.WithInfo(Locale.TeamColorFilterInfo)).Reader.Click += (_, _) =>
             new TeamColorDialog { Owner = this }.ShowDialog();
         PredictionConfig.AddSlider(Locale.IgnoreMinOverlap, "%", 1, 5, 0, 100, false, 0, false)
-            .InitWith(s => s.ToolTip = Locale.IgnoreMinOverlapTooltip)
+            .InitWith(s => s.WithInfo(Locale.IgnoreMinOverlapTooltip))
             .BindTo(() => AppConfig.Current.AISettings.IgnoreMinOverlapPct);
-        PredictionConfig.AddToggle(Locale.CircularFov, t => t.ToolTip = Locale.CircularFovTooltip)
+        PredictionConfig.AddToggle(Locale.CircularFov, t => t.WithInfo(Locale.CircularFovTooltip))
             .BindTo(() => AppConfig.Current.AISettings.CircularFov);
-        PredictionConfig.AddToggle(Locale.ThirdPerson, t => t.ToolTip = Locale.ThirdPersonTooltip)
+        PredictionConfig.AddToggle(Locale.ThirdPerson, t => t.WithInfo(Locale.ThirdPersonTooltip))
             .BindTo(() => AppConfig.Current.AISettings.ThirdPerson);
         PredictionConfig.AddSeparator();
         PredictionConfig.Visibility = GetVisibilityFor(nameof(PredictionConfig));
@@ -209,7 +209,7 @@ public partial class MainWindow
         #region Trigger Bot
 
         TriggerBot.AddTitle(Locale.AutoTrigger, true);
-        TriggerBot.AddToggleWithKeyBind(Locale.AutoTrigger, nameof(Locale.AutoTrigger), BindingManager).BindTo(() => AppConfig.Current.ToggleState.AutoTrigger).BindActiveStateColor(TriggerBot);
+        TriggerBot.AddToggleWithKeyBind(Locale.AutoTrigger, nameof(Locale.AutoTrigger), BindingManager).WithInfo(Locale.AutoTriggerInfo).BindTo(() => AppConfig.Current.ToggleState.AutoTrigger).BindActiveStateColor(TriggerBot);
         TriggerBot.Add<TriggerList>().BindTo(() => AppConfig.Current.Triggers);
 
         TriggerBot.AddSeparator();
@@ -220,11 +220,11 @@ public partial class MainWindow
         #region Anti Recoil
 
         AntiRecoil.AddTitle(Locale.AntiRecoil, true);
-        AntiRecoil.AddToggleWithKeyBind(Locale.AntiRecoil, nameof(Locale.AntiRecoil), BindingManager)
+        AntiRecoil.AddToggleWithKeyBind(Locale.AntiRecoil, nameof(Locale.AntiRecoil), BindingManager).WithInfo(Locale.AntiRecoilInfo)
             .BindTo(() => AppConfig.Current.ToggleState.AntiRecoil)
             .BindActiveStateColor(AntiRecoil);
-        AntiRecoil.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.AntiRecoilKeybind), () => keybind.AntiRecoilKeybind, BindingManager);
-        AntiRecoil.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.DisableAntiRecoilKeybind), () => keybind.DisableAntiRecoilKeybind, BindingManager);
+        AntiRecoil.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.AntiRecoilKeybind), () => keybind.AntiRecoilKeybind, BindingManager).WithInfo(Locale.AntiRecoilKeybindInfo);
+        AntiRecoil.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.DisableAntiRecoilKeybind), () => keybind.DisableAntiRecoilKeybind, BindingManager).WithInfo(Locale.DisableAntiRecoilKeybindInfo);
 
         // Profile list — replaces the old monolithic Legacy/BETA/Pattern UI. Each profile bundles
         // an engine variant + parameters + optional activation conditions (hotkey, OCR weapon
@@ -246,7 +246,7 @@ public partial class MainWindow
 
         // Pattern library is reachable from here too — the per-profile editor's pattern picker
         // reads from this library.
-        AntiRecoil.AddButton(Locale.RecoilPatternsMenuItem).Reader.Click += (_, _) =>
+        AntiRecoil.AddButton(Locale.RecoilPatternsMenuItem).WithInfo(Locale.RecoilPatternsInfo).Reader.Click += (_, _) =>
         {
             new RecoilPatternsDialog { Owner = this }.ShowDialog();
         };
@@ -262,10 +262,10 @@ public partial class MainWindow
         #region FOV Config
 
         FOVConfig.AddTitle(Locale.FOVConfig, true);
-        FOVConfig.AddToggleWithKeyBind(Locale.FOV, nameof(Locale.FOV), BindingManager).BindTo(() => AppConfig.Current.ToggleState.FOV).BindActiveStateColor(FOVConfig);
-        FOVConfig.AddToggleWithKeyBind(Locale.DynamicFOV, nameof(Locale.DynamicFOV), BindingManager).BindTo(() => AppConfig.Current.ToggleState.DynamicFOV);
-        FOVConfig.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind), () => keybind.DynamicFOVKeybind, BindingManager);
-        FOVConfig.AddColorChanger(Locale.FOVColor).BindTo(() => AppConfig.Current.ColorState.FOVColor);
+        FOVConfig.AddToggleWithKeyBind(Locale.FOV, nameof(Locale.FOV), BindingManager).WithInfo(Locale.FOVInfo).BindTo(() => AppConfig.Current.ToggleState.FOV).BindActiveStateColor(FOVConfig);
+        FOVConfig.AddToggleWithKeyBind(Locale.DynamicFOV, nameof(Locale.DynamicFOV), BindingManager).WithInfo(Locale.DynamicFOVInfo).BindTo(() => AppConfig.Current.ToggleState.DynamicFOV);
+        FOVConfig.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind), () => keybind.DynamicFOVKeybind, BindingManager).WithInfo(Locale.DynamicFOVKeybindInfo);
+        FOVConfig.AddColorChanger(Locale.FOVColor).WithInfo(Locale.FOVColorInfo).BindTo(() => AppConfig.Current.ColorState.FOVColor);
 
         // FOV now sizes the captured screen region itself (PredictionLogic downscales it to the
         // model input before inference), so its ceiling is the screen, not the model resolution.
@@ -273,9 +273,9 @@ public partial class MainWindow
         var primaryBounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
                             ?? new System.Drawing.Rectangle(0, 0, 1920, 1080);
         int fovMax = Math.Max(10, Math.Min(primaryBounds.Width, primaryBounds.Height));
-        var fovSizeSlider = FOVConfig.AddSlider(Locale.FOVSize, Locale.Size, 1, 1, 10, fovMax);
+        var fovSizeSlider = FOVConfig.AddSlider(Locale.FOVSize, Locale.Size, 1, 1, 10, fovMax).WithInfo(Locale.FOVSizeInfo);
         fovSizeSlider.BindTo(() => AppConfig.Current.SliderSettings.FOVSize);
-        var dynFovSizeSlider = FOVConfig.AddSlider(Locale.DynamicFOVSize, Locale.Size, 1, 1, 10, fovMax);
+        var dynFovSizeSlider = FOVConfig.AddSlider(Locale.DynamicFOVSize, Locale.Size, 1, 1, 10, fovMax).WithInfo(Locale.DynamicFOVSizeInfo);
         dynFovSizeSlider.BindTo(() => AppConfig.Current.SliderSettings.DynamicFOVSize);
         // FOV max is screen-based and constant now (FOV sizes the capture region, not an inner
         // crop of the model input), so it no longer needs to re-cap when ImageSize changes.
@@ -288,14 +288,14 @@ public partial class MainWindow
         #region ESP Config
 
         ESPConfig.AddTitle(Locale.ESPConfig, true);
-        ESPConfig.AddToggleWithKeyBind(Locale.ShowDetectedPlayer, nameof(Locale.ShowDetectedPlayer), BindingManager).BindTo(() => AppConfig.Current.ToggleState.ShowDetectedPlayer).BindActiveStateColor(ESPConfig);
-        ESPConfig.AddToggleWithKeyBind(Locale.ShowTriggerHeadArea, nameof(Locale.ShowTriggerHeadArea), BindingManager).BindTo(() => AppConfig.Current.ToggleState.ShowTriggerHeadArea);
-        ESPConfig.AddToggleWithKeyBind(Locale.ShowAIConfidence, nameof(Locale.ShowAIConfidence), BindingManager).BindTo(() => AppConfig.Current.ToggleState.ShowAIConfidence);
-        ESPConfig.AddToggleWithKeyBind(Locale.ShowTracers, nameof(Locale.ShowTracers), BindingManager).BindTo(() => AppConfig.Current.ToggleState.ShowTracers);
+        ESPConfig.AddToggleWithKeyBind(Locale.ShowDetectedPlayer, nameof(Locale.ShowDetectedPlayer), BindingManager).WithInfo(Locale.ShowDetectedPlayerInfo).BindTo(() => AppConfig.Current.ToggleState.ShowDetectedPlayer).BindActiveStateColor(ESPConfig);
+        ESPConfig.AddToggleWithKeyBind(Locale.ShowTriggerHeadArea, nameof(Locale.ShowTriggerHeadArea), BindingManager).WithInfo(Locale.ShowTriggerHeadAreaInfo).BindTo(() => AppConfig.Current.ToggleState.ShowTriggerHeadArea);
+        ESPConfig.AddToggleWithKeyBind(Locale.ShowAIConfidence, nameof(Locale.ShowAIConfidence), BindingManager).WithInfo(Locale.ShowAIConfidenceInfo).BindTo(() => AppConfig.Current.ToggleState.ShowAIConfidence);
+        ESPConfig.AddToggleWithKeyBind(Locale.ShowTracers, nameof(Locale.ShowTracers), BindingManager).WithInfo(Locale.ShowTracersInfo).BindTo(() => AppConfig.Current.ToggleState.ShowTracers);
         ESPConfig.AddToggleWithKeyBind(Locale.ShowPredictedAim, nameof(Locale.ShowPredictedAim), BindingManager,
-                t => t.ToolTip = Locale.ShowPredictedAimTooltip)
+                t => t.WithInfo(Locale.ShowPredictedAimTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.ShowPredictedAim);
-        var sizeToggle = ESPConfig.AddToggleWithKeyBind(Locale.ShowSizes, nameof(Locale.ShowSizes), BindingManager).BindTo(() => AppConfig.Current.ToggleState.ShowSizes);
+        var sizeToggle = ESPConfig.AddToggleWithKeyBind(Locale.ShowSizes, nameof(Locale.ShowSizes), BindingManager).WithInfo(Locale.ShowSizesInfo).BindTo(() => AppConfig.Current.ToggleState.ShowSizes);
 
         NoticeBar w1 = null;
         NoticeBar w2 = null;
@@ -321,16 +321,16 @@ public partial class MainWindow
                 w1?.Close();
                 w2?.Close();
             }
-        });
+        }).WithInfo(Locale.DrawingMethodInfo);
 
-        ESPConfig.AddColorChanger(Locale.DetectedPlayerColor).BindTo(() => AppConfig.Current.ColorState.DetectedPlayerColor);
+        ESPConfig.AddColorChanger(Locale.DetectedPlayerColor).WithInfo(Locale.DetectedPlayerColorInfo).BindTo(() => AppConfig.Current.ColorState.DetectedPlayerColor);
 
 
-        ESPConfig.AddSlider(Locale.AIConfidenceFontSize, Locale.Size, 1, 1, 1, 30).BindTo(() => AppConfig.Current.SliderSettings.AIConfidenceFontSize);
+        ESPConfig.AddSlider(Locale.AIConfidenceFontSize, Locale.Size, 1, 1, 1, 30).WithInfo(Locale.AIConfidenceFontSizeInfo).BindTo(() => AppConfig.Current.SliderSettings.AIConfidenceFontSize);
 
-        ESPConfig.AddSlider(Locale.CornerRadius, Locale.Radius, 1, 1, 0, 100).BindTo(() => AppConfig.Current.SliderSettings.CornerRadius);
+        ESPConfig.AddSlider(Locale.CornerRadius, Locale.Radius, 1, 1, 0, 100).WithInfo(Locale.CornerRadiusInfo).BindTo(() => AppConfig.Current.SliderSettings.CornerRadius);
 
-        ESPConfig.AddSlider(Locale.BorderThickness, Locale.Thickness, 0.1, 1, 0.1, 10).BindTo(() => AppConfig.Current.SliderSettings.BorderThickness);
+        ESPConfig.AddSlider(Locale.BorderThickness, Locale.Thickness, 0.1, 1, 0.1, 10).WithInfo(Locale.BorderThicknessInfo).BindTo(() => AppConfig.Current.SliderSettings.BorderThickness);
 
         ESPConfig.AddSeparator();
         ESPConfig.Visibility = GetVisibilityFor(nameof(ESPConfig));
@@ -407,7 +407,7 @@ public partial class MainWindow
         {
             AppConfig.Current.DropdownState.GamepadSendMode = v;
             Reload();
-        });
+        }).WithInfo(Locale.GamepadSendCommandModeInfo);
 
         if (!string.IsNullOrEmpty(error))
         {
@@ -528,32 +528,32 @@ public partial class MainWindow
             var cs = AppConfig.Current.ControllerSettings;
             GamepadSettingsConfig.AddTitle(Locale.StickOutputTitle, false);
             GamepadSettingsConfig.AddSlider(Locale.StickGameDeadzone, "%", 1, 1, 0, 50, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.StickGameDeadzoneTooltip)
+                .InitWith(s => s.WithInfo(Locale.StickGameDeadzoneTooltip))
                 .BindTo(() => cs.GameDeadzonePct);
             GamepadSettingsConfig.AddSlider(Locale.StickTurnSpeed, "px/s", 50, 100, 100, 20000, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.StickTurnSpeedTooltip)
+                .InitWith(s => s.WithInfo(Locale.StickTurnSpeedTooltip))
                 .BindTo(() => cs.StickTurnSpeedPxPerSec);
             GamepadSettingsConfig.AddSlider(Locale.StickMaxOutput, "%", 1, 1, 5, 100, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.StickMaxOutputTooltip)
+                .InitWith(s => s.WithInfo(Locale.StickMaxOutputTooltip))
                 .BindTo(() => cs.MaxOutputPct);
             GamepadSettingsConfig.AddDropdown(Locale.StickResponseCurve, cs.ResponseCurve, v => cs.ResponseCurve = v,
-                d => d.ToolTip = Locale.StickResponseCurveTooltip);
+                d => d.WithInfo(Locale.StickResponseCurveTooltip));
             GamepadSettingsConfig.AddSlider(Locale.StickManualOverride, "%", 1, 1, 0, 100, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.StickManualOverrideTooltip)
+                .InitWith(s => s.WithInfo(Locale.StickManualOverrideTooltip))
                 .BindTo(() => cs.ManualOverridePct);
             GamepadSettingsConfig.AddSlider(Locale.StickAntiStrafe, Locale.Amount, 1, 1, 0, 50, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.StickAntiStrafeTooltip)
+                .InitWith(s => s.WithInfo(Locale.StickAntiStrafeTooltip))
                 .BindTo(() => cs.AntiStrafePct);
-            GamepadSettingsConfig.AddToggle(Locale.StickInvertAiY, t => t.ToolTip = Locale.StickInvertAiYTooltip)
+            GamepadSettingsConfig.AddToggle(Locale.StickInvertAiY, t => t.WithInfo(Locale.StickInvertAiYTooltip))
                 .BindTo(() => cs.InvertAiY);
-            GamepadSettingsConfig.AddToggle(Locale.StickAimLeft, t => t.ToolTip = Locale.StickAimLeftTooltip)
+            GamepadSettingsConfig.AddToggle(Locale.StickAimLeft, t => t.WithInfo(Locale.StickAimLeftTooltip))
                 .BindTo(() => cs.AimStickLeft);
 
             // Calibration tools: drive the virtual pad directly for a few seconds.
             void AddPatternButton(string title, string tooltip, string running, double seconds,
                 Func<double, (double X, double Y, bool Bumper)> pattern)
             {
-                var button = GamepadSettingsConfig.AddButton(title, b => b.ToolTip = tooltip);
+                var button = GamepadSettingsConfig.AddButton(title, b => b.WithInfo(tooltip));
                 button.Reader.Click += async (_, _) =>
                 {
                     if (!button.IsEnabled) return;
@@ -595,9 +595,9 @@ public partial class MainWindow
             or GamepadSendMode.VJoy or GamepadSendMode.Internal or GamepadSendMode.DualShock4)
         {
             GamepadSettingsConfig.AddButton(Locale.ControllerMakeVirtualPrimary, b =>
-                b.Reader.Click += (s, e) => { PowerAim.Input.Gamepad.ControllerCatalog.MakeVirtualPrimary(); Reload(); });
+                b.Reader.Click += (s, e) => { PowerAim.Input.Gamepad.ControllerCatalog.MakeVirtualPrimary(); Reload(); }).WithInfo(Locale.ControllerMakeVirtualPrimaryInfo);
             GamepadSettingsConfig.AddButton(Locale.ControllerRestorePhysical, b =>
-                b.Reader.Click += (s, e) => { PowerAim.Input.Gamepad.ControllerCatalog.RestorePhysical(); Reload(); });
+                b.Reader.Click += (s, e) => { PowerAim.Input.Gamepad.ControllerCatalog.RestorePhysical(); Reload(); }).WithInfo(Locale.ControllerRestorePhysicalInfo);
             GamepadSettingsConfig.AddCredit("", Locale.ControllerMakeVirtualHelp);
         }
 
@@ -623,13 +623,13 @@ public partial class MainWindow
             {
                 toggle.IsEnabled = File.Exists(HidHideHelper.GetHidHidePath());
                 toggle.Changed += (s, e) => Reload();
-            }).BindTo(() => AppConfig.Current.ToggleState.AutoHideController);
+            }).WithInfo(Locale.AutoHideControllerInfo).BindTo(() => AppConfig.Current.ToggleState.AutoHideController);
 
             GamepadSettingsConfig.AddFileLocator(Locale.HIDHidePath, "HidHideCLI.exe (HidHideCLI.exe)|HidHideCLI.exe", HidHideHelper.GetHidHidePath(), cfg:
                 locator =>
                 {
                     locator.FileSelected += (sender, args) => Reload();
-                });
+                }).WithInfo(Locale.HIDHidePathInfo);
 
             if (!File.Exists(HidHideHelper.GetHidHidePath()))
             {
@@ -713,10 +713,10 @@ public partial class MainWindow
         // ===== Active Processes (Auto-Pause + per-game profile switch) =====
         ActiveProcessesSettings.AddTitle(Locale.ActiveProcesses, true);
         ActiveProcessesSettings.AddToggle(Locale.AutoPauseOnFocusLoss)
-            .InitWith(t => t.ToolTip = Locale.AutoPauseOnFocusLossTooltip)
+            .InitWith(t => t.WithInfo(Locale.AutoPauseOnFocusLossTooltip))
             .BindTo(() => AppConfig.Current.ActiveProcessSettings.AutoPauseOnFocusLoss);
         ActiveProcessesSettings.AddToggle(Locale.AutoSwitchProfile)
-            .InitWith(t => t.ToolTip = Locale.AutoSwitchProfileTooltip)
+            .InitWith(t => t.WithInfo(Locale.AutoSwitchProfileTooltip))
             .BindTo(() => AppConfig.Current.ActiveProcessSettings.AutoSwitchProfile);
         ActiveProcessesSettings.AddCredit("", Locale.MatchPatternHelp);
 
@@ -730,8 +730,8 @@ public partial class MainWindow
             Margin = new Thickness(2, 4, 2, 4),
             TextWrapping = TextWrapping.Wrap,
             AcceptsReturn = false,
-            ToolTip = Locale.GameProcessPatternsTooltip,
         };
+        whitelistInput.WithInfo(Locale.GameProcessPatternsTooltip);
         whitelistInput.Text = string.Join(", ", AppConfig.Current.ActiveProcessSettings.GameProcessPatterns);
         whitelistInput.LostFocus += (_, _) =>
         {
@@ -747,10 +747,10 @@ public partial class MainWindow
         // ===== Overlays (Debug + Crosshair) =====
         OverlaySettings.AddTitle(Locale.Overlays, true);
         OverlaySettings.AddToggleWithKeyBind(Locale.ShowDebugOverlay, nameof(Locale.ShowDebugOverlay), BindingManager)
-            .InitWith(t => t.ToolTip = Locale.ShowDebugOverlayTooltip)
+            .InitWith(t => t.WithInfo(Locale.ShowDebugOverlayTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.ShowDebugOverlay);
         OverlaySettings.AddToggleWithKeyBind(Locale.ShowInputVisualizer, nameof(Locale.ShowInputVisualizer), BindingManager) 
-            .InitWith(t => t.ToolTip = Locale.ShowInputVisualizerTooltip)
+            .InitWith(t => t.WithInfo(Locale.ShowInputVisualizerTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.ShowInputVisualizer);
 
 
@@ -794,21 +794,21 @@ public partial class MainWindow
 
         StatsCard.AddButton(Locale.ResetStats).Reader.Click += (_, _) => PowerAim.Class.SessionStats.Instance.Reset();
         StatsCard.AddToggle(Locale.AdaptiveKalmanLead)
-            .InitWith(t => t.ToolTip = Locale.AdaptiveKalmanLeadTooltip)
+            .InitWith(t => t.WithInfo(Locale.AdaptiveKalmanLeadTooltip))
             .Checked = PowerAim.AI.PredictionSettings.AdaptiveKalmanLead;
         StatsCard.AddSeparator();
 
         // ===== HUD OCR =====
         HudOcrCard.AddTitle(Locale.HudOcr, true);
         HudOcrCard.AddToggleWithKeyBind(Locale.EnableHudOcr, nameof(Locale.EnableHudOcr), BindingManager)
-            .InitWith(t => t.ToolTip = Locale.EnableHudOcrTooltip)
+            .InitWith(t => t.WithInfo(Locale.EnableHudOcrTooltip))
             .BindTo(() => AppConfig.Current.OcrSettings.Enabled);
-        HudOcrCard.AddSlider(Locale.OcrInterval, Locale.MillisecondsShort, 50, 50, 100, 5000, true)
+        HudOcrCard.AddSlider(Locale.OcrInterval, Locale.MillisecondsShort, 50, 50, 100, 5000, true).WithInfo(Locale.OcrIntervalInfo)
             .BindTo(() => AppConfig.Current.OcrSettings.IntervalMs);
         HudOcrCard.AddToggleWithKeyBind(Locale.ShowOcrRegions, nameof(Locale.ShowOcrRegions), BindingManager)
-            .InitWith(t => t.ToolTip = Locale.ShowOcrRegionsTooltip)
+            .InitWith(t => t.WithInfo(Locale.ShowOcrRegionsTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.ShowOcrRegionsOverlay);
-        HudOcrCard.AddButton(Locale.ConfigureOcrRegions).Reader.Click += (_, _) =>
+        HudOcrCard.AddButton(Locale.ConfigureOcrRegions).WithInfo(Locale.ConfigureOcrRegionsInfo).Reader.Click += (_, _) =>
         {
             new OcrRegionsDialog { Owner = this }.ShowDialog();
         };
@@ -819,11 +819,11 @@ public partial class MainWindow
         // ===== Replay Buffer =====
         ReplayCard.AddTitle(Locale.ReplayBuffer, true);
         ReplayCard.AddToggle(Locale.RecordRollingBuffer)
-            .InitWith(t => t.ToolTip = Locale.RecordRollingBufferTooltip)
+            .InitWith(t => t.WithInfo(Locale.RecordRollingBufferTooltip))
             .BindTo(() => AppConfig.Current.ReplaySettings.Enabled);
-        ReplayCard.AddSlider(Locale.BufferLength, Locale.SecondsShort, 1, 1, 1, 30, true)
+        ReplayCard.AddSlider(Locale.BufferLength, Locale.SecondsShort, 1, 1, 1, 30, true).WithInfo(Locale.BufferLengthInfo)
             .BindTo(() => AppConfig.Current.ReplaySettings.BufferSeconds);
-        ReplayCard.AddSlider(Locale.JpegQuality, "", 1, 5, 10, 100, true)
+        ReplayCard.AddSlider(Locale.JpegQuality, "", 1, 5, 10, 100, true).WithInfo(Locale.JpegQualityInfo)
             .BindTo(() => AppConfig.Current.ReplaySettings.JpegQuality);
 
         var replayStatus = new System.Windows.Controls.Label
@@ -841,7 +841,7 @@ public partial class MainWindow
                 replayStatus.Content = Locale.FramesBufferedFormat.FormatWith(PowerAim.AI.ReplayBuffer.Instance.FrameCount)));
         PowerAim.AI.ReplayBuffer.Instance.PropertyChanged += _replayStatusHandler;
 
-        ReplayCard.AddButton(Locale.SaveReplayBuffer).Reader.Click += async (_, _) =>
+        ReplayCard.AddButton(Locale.SaveReplayBuffer).WithInfo(Locale.SaveReplayBufferInfo).Reader.Click += async (_, _) =>
         {
             replayStatus.Content = Locale.Exporting;
             var folder = await PowerAim.AI.ReplayBuffer.Instance.ExportAsync();
@@ -856,14 +856,14 @@ public partial class MainWindow
         // ===== AutoPlay learning =====
         LearningCard.AddTitle(Locale.AutoPlayLearning, true);
         LearningCard.AddToggle(Locale.RecordPlaystyle)
-            .InitWith(t => t.ToolTip = Locale.RecordPlaystyleTooltip)
+            .InitWith(t => t.WithInfo(Locale.RecordPlaystyleTooltip))
             .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.Recording);
         LearningCard.AddToggle(Locale.ApplyLearnedBias)
-            .InitWith(t => t.ToolTip = Locale.ApplyLearnedBiasTooltip)
+            .InitWith(t => t.WithInfo(Locale.ApplyLearnedBiasTooltip))
             .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.ApplyModel);
-        LearningCard.AddSlider(Locale.BiasStrength, "", 0.01, 0.01, 0, 1)
+        LearningCard.AddSlider(Locale.BiasStrength, "", 0.01, 0.01, 0, 1).WithInfo(Locale.BiasStrengthInfo)
             .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.BiasStrength);
-        LearningCard.AddSlider(Locale.SampleInterval, Locale.MillisecondsShort, 50, 50, 50, 1000, true)
+        LearningCard.AddSlider(Locale.SampleInterval, Locale.MillisecondsShort, 50, 50, 50, 1000, true).WithInfo(Locale.SampleIntervalInfo)
             .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.SampleIntervalMs);
 
         var learnStatus = new System.Windows.Controls.Label
@@ -882,7 +882,7 @@ public partial class MainWindow
         PowerAim.AI.AutoPlay.DemonstrationStore.Instance.Changed += (_, _) =>
             Dispatcher.BeginInvoke(new Action(() => UpdateLearnStatus(learnStatus)));
 
-        LearningCard.AddButton(Locale.SaveModel).Reader.Click += (_, _) =>
+        LearningCard.AddButton(Locale.SaveModel).WithInfo(Locale.LearningSaveModelInfo).Reader.Click += (_, _) =>
         {
             try
             {
@@ -892,14 +892,14 @@ public partial class MainWindow
             }
             catch (Exception ex) { learnStatus.Content = Locale.SaveFailedFormat.FormatWith(ex.Message); }
         };
-        LearningCard.AddButton(Locale.LoadModel).Reader.Click += (_, _) =>
+        LearningCard.AddButton(Locale.LoadModel).WithInfo(Locale.LearningLoadModelInfo).Reader.Click += (_, _) =>
         {
             bool ok = PowerAim.AI.AutoPlayLearningModel.Instance.Load(AppConfig.Current?.AutoPlayLearningSettings?.ModelPath);
             ok |= PowerAim.AI.AutoPlay.DemonstrationStore.Instance.Load(PowerAim.AI.AutoPlay.DemonstrationStore.DefaultPath);
             learnStatus.Content = ok ? Locale.ModelLoaded : Locale.NoModelFileAtPath;
             UpdateLearnStatus(learnStatus);
         };
-        LearningCard.AddButton(Locale.ClearModel).Reader.Click += (_, _) =>
+        LearningCard.AddButton(Locale.ClearModel).WithInfo(Locale.LearningClearModelInfo).Reader.Click += (_, _) =>
         {
             PowerAim.AI.AutoPlayLearningModel.Instance.Clear();
             PowerAim.AI.AutoPlay.DemonstrationStore.Instance.Clear();
@@ -957,22 +957,22 @@ public partial class MainWindow
         // AutoPlay Toggle
         AutoPlayConfig.AddToggleWithKeyBind(Locale.AutoPlay, nameof(Locale.AutoPlay), BindingManager, toggle =>
         {
-            toggle.ToolTip = Locale.AutoPlayToggleTooltip;
+            toggle.WithInfo(Locale.AutoPlayToggleTooltip);
         }).BindTo(() => AppConfig.Current.ToggleState.AutoPlay);
 
         // Ollama Settings
         AutoPlayConfig.AddTitle(Locale.OllamaSettings);
-        AutoPlayConfig.AddSlider(Locale.RequestTimeout, Locale.Seconds, 1, 5, 5, 120).BindTo(() => AppConfig.Current.OllamaSettings.TimeoutSeconds);
-        AutoPlayConfig.AddSlider(Locale.Temperature, "", 0.1, 0.1, 0.0, 1.0).BindTo(() => AppConfig.Current.OllamaSettings.Temperature);
-        AutoPlayConfig.AddSlider(Locale.ImageMaxSize, Locale.Pixels, 64, 128, 256, 1024).BindTo(() => AppConfig.Current.OllamaSettings.ImageMaxSize);
-        AutoPlayConfig.AddSlider(Locale.ImageQuality, Locale.PercentSign, 5, 10, 30, 100).BindTo(() => AppConfig.Current.OllamaSettings.ImageQuality);
+        AutoPlayConfig.AddSlider(Locale.RequestTimeout, Locale.Seconds, 1, 5, 5, 120).WithInfo(Locale.OllamaTimeoutInfo).BindTo(() => AppConfig.Current.OllamaSettings.TimeoutSeconds);
+        AutoPlayConfig.AddSlider(Locale.Temperature, "", 0.1, 0.1, 0.0, 1.0).WithInfo(Locale.OllamaTemperatureInfo).BindTo(() => AppConfig.Current.OllamaSettings.Temperature);
+        AutoPlayConfig.AddSlider(Locale.ImageMaxSize, Locale.Pixels, 64, 128, 256, 1024).WithInfo(Locale.OllamaImageMaxSizeInfo).BindTo(() => AppConfig.Current.OllamaSettings.ImageMaxSize);
+        AutoPlayConfig.AddSlider(Locale.ImageQuality, Locale.PercentSign, 5, 10, 30, 100).WithInfo(Locale.OllamaImageQualityInfo).BindTo(() => AppConfig.Current.OllamaSettings.ImageQuality);
 
         // Jev decision-model settings. URL / model / API key live in the config file (JevSettings) — the
         // defaults point at a local simple-jev server on :8000, no key needed.
         AutoPlayConfig.AddTitle(Locale.JevSettings);
         AutoPlayConfig.AddCredit("", Locale.JevSettingsHelp);
-        AutoPlayConfig.AddSlider(Locale.RequestTimeout, Locale.Seconds, 1, 1, 1, 30).BindTo(() => AppConfig.Current.JevSettings.TimeoutSeconds);
-        AutoPlayConfig.AddSlider(Locale.JevMinConfidence, "", 0.05, 0.05, 0.0, 1.0).BindTo(() => AppConfig.Current.JevSettings.MinConfidence);
+        AutoPlayConfig.AddSlider(Locale.RequestTimeout, Locale.Seconds, 1, 1, 1, 30).WithInfo(Locale.JevTimeoutInfo).BindTo(() => AppConfig.Current.JevSettings.TimeoutSeconds);
+        AutoPlayConfig.AddSlider(Locale.JevMinConfidence, "", 0.05, 0.05, 0.0, 1.0).WithInfo(Locale.JevMinConfidenceInfo).BindTo(() => AppConfig.Current.JevSettings.MinConfidence);
 
         AutoPlayConfig.AddSeparator();
 
@@ -1035,7 +1035,7 @@ public partial class MainWindow
                         dialog.ShowDialog();
                     }
                 };
-            });
+            }).WithInfo(Locale.SwitchBuildInfo);
         UISettings.AddDropdown(Locale.Language, CultureInfo.CurrentUICulture, Cultures.All, culture =>
         {
             if (_uiCreated)
@@ -1045,12 +1045,12 @@ public partial class MainWindow
                 OnPropertyChanged(nameof(Texts));
                 CreateUI();
             }
-        }, toStringFn: info => info.EnglishName);
+        }, toStringFn: info => info.EnglishName).WithInfo(Locale.LanguageInfo);
 
         // Accent colour is freely pickable now; the named palettes survive only as quick-fill swatches.
         var accentSwatches = ThemePalette.ByMode(false).Select(p => p.AccentColor).ToArray();
 
-        var accentPicker = UISettings.AddColorChanger(Locale.AccentColor);
+        var accentPicker = UISettings.AddColorChanger(Locale.AccentColor).WithInfo(Locale.AccentColorInfo);
         accentPicker.BindTo(() => AppConfig.Current.AccentColorValue);
         accentPicker.SetSwatches(accentSwatches);
         accentPicker.PropertyChanged += (_, e) =>
@@ -1059,7 +1059,7 @@ public partial class MainWindow
                 PowerAim.UI.Theme.ThemeManager.Apply();
         };
 
-        var activeAccentPicker = UISettings.AddColorChanger(Locale.AccentColorWhenActive);
+        var activeAccentPicker = UISettings.AddColorChanger(Locale.AccentColorWhenActive).WithInfo(Locale.AccentColorWhenActiveInfo);
         activeAccentPicker.BindTo(() => AppConfig.Current.ActiveAccentColorValue);
         activeAccentPicker.SetSwatches(accentSwatches);
         activeAccentPicker.PropertyChanged += (_, e) =>
@@ -1073,26 +1073,24 @@ public partial class MainWindow
             if (Config is not null)
                 Config.ThemeMode = mode;
             PowerAim.UI.Theme.ThemeManager.Apply();
-        });
+        }).WithInfo(Locale.ThemeModeInfo);
 
-        UISettings.AddToggle(Locale.UITopMost).BindTo(() => AppConfig.Current.ToggleState.UITopMost);
-        UISettings.AddToggle(Locale.ShowHelpTexts).BindTo(() => AppConfig.Current.ToggleState.ShowHelpTexts);
+        UISettings.AddToggle(Locale.UITopMost).WithInfo(Locale.UITopMostInfo).BindTo(() => AppConfig.Current.ToggleState.UITopMost);
+        UISettings.AddToggle(Locale.ShowHelpTexts).WithInfo(Locale.ShowHelpTextsInfo).BindTo(() => AppConfig.Current.ToggleState.ShowHelpTexts);
         UISettings.AddToggle(Locale.ShowToggleNotifications)
-            .InitWith(t => t.ToolTip = Locale.ShowToggleNotificationsTooltip)
+            .InitWith(t => t.WithInfo(Locale.ShowToggleNotificationsTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.ShowToggleNotifications);
         UISettings.AddToggle(Locale.RequireGlobalActiveForKeybinds)
-            .InitWith(t => t.ToolTip = Locale.RequireGlobalActiveForKeybindsTooltip)
+            .InitWith(t => t.WithInfo(Locale.RequireGlobalActiveForKeybindsTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.RequireGlobalActiveForKeybinds);
 
         // Application debug logging — feature flips, model load/switch, exceptions → %LocalAppData%\PowerAim\logs
-        var debugLogToggle = UISettings.AddToggle(Locale.EnableDebugLogging);
-        debugLogToggle.InitWith(t => t.ToolTip =
-            "Log every feature enable/disable, model switch, and error to %LocalAppData%\\PowerAim\\logs\\ and the Debug Log panel.");
+        var debugLogToggle = UISettings.AddToggle(Locale.EnableDebugLogging).WithInfo(Locale.EnableDebugLoggingInfo);
         debugLogToggle.BindTo(() => AppConfig.Current.ToggleState.EnableDebugLogging);
-        UISettings.AddButton(Locale.OpenDebugLogPanel).Reader.Click += (s, e) =>
+        UISettings.AddButton(Locale.OpenDebugLogPanel).WithInfo(Locale.OpenDebugLogPanelInfo).Reader.Click += (s, e) =>
             PowerAim.UI.Visuality.DebugLogPanel.ShowSingleton(this);
 
-        var hideCaptureToggle = UISettings.AddToggle(Locale.HideUIFromCapture);
+        var hideCaptureToggle = UISettings.AddToggle(Locale.HideUIFromCapture).WithInfo(Locale.HideUIFromCaptureInfo);
         hideCaptureToggle.BindTo(() => AppConfig.Current.ToggleState.HideUIFromCapture);
         hideCaptureToggle.Changed += (s, e) =>
         {
@@ -1117,11 +1115,11 @@ public partial class MainWindow
         };
         UISettings.AddSeparator();
 
-        CaptureSettings.AddToggle(Locale.CollectDataWhilePlaying).BindTo(() => AppConfig.Current.ToggleState.CollectDataWhilePlaying);
-        CaptureSettings.AddToggle(Locale.AutoLabelData).BindTo(() => AppConfig.Current.ToggleState.AutoLabelData);
+        CaptureSettings.AddToggle(Locale.CollectDataWhilePlaying).WithInfo(Locale.CollectDataWhilePlayingInfo).BindTo(() => AppConfig.Current.ToggleState.CollectDataWhilePlaying);
+        CaptureSettings.AddToggle(Locale.AutoLabelData).WithInfo(Locale.AutoLabelDataInfo).BindTo(() => AppConfig.Current.ToggleState.AutoLabelData);
 
 
-        CaptureSettings.AddSlider(Locale.AIMinimumConfidence, $"{Locale.PercentSign} {Locale.Confidence}", 1, 1, 1, 100).BindTo(() => AppConfig.Current.SliderSettings.AIMinimumConfidence).Slider.PreviewMouseLeftButtonUp += (sender, e) =>
+        CaptureSettings.AddSlider(Locale.AIMinimumConfidence, $"{Locale.PercentSign} {Locale.Confidence}", 1, 1, 1, 100).WithInfo(Locale.AIMinimumConfidenceInfo).BindTo(() => AppConfig.Current.SliderSettings.AIMinimumConfidence).Slider.PreviewMouseLeftButtonUp += (sender, e) =>
         {
             switch (AppConfig.Current.SliderSettings.AIMinimumConfidence)
             {
@@ -1133,9 +1131,9 @@ public partial class MainWindow
                     break;
             }
         };
-        CaptureSettings.AddToggleWithKeyBind(Locale.EnsureCapturedProcessForeground, nameof(Locale.EnsureCapturedProcessForeground), BindingManager).BindTo(() => AppConfig.Current.ToggleState.EnsureCaptureForeground);
-        CaptureSettings.AddToggleWithKeyBind(Locale.ShowCapturedArea, nameof(Locale.ShowCapturedArea), BindingManager).BindTo(() => AppConfig.Current.ToggleState.ShowCapturedArea);
-        CaptureSettings.AddColorChanger(Locale.CapturedAreaBorderColor).BindTo(() => AppConfig.Current.ColorState.CapturedAreaBorderColor);
+        CaptureSettings.AddToggleWithKeyBind(Locale.EnsureCapturedProcessForeground, nameof(Locale.EnsureCapturedProcessForeground), BindingManager).WithInfo(Locale.EnsureCaptureForegroundInfo).BindTo(() => AppConfig.Current.ToggleState.EnsureCaptureForeground);
+        CaptureSettings.AddToggleWithKeyBind(Locale.ShowCapturedArea, nameof(Locale.ShowCapturedArea), BindingManager).WithInfo(Locale.ShowCapturedAreaInfo).BindTo(() => AppConfig.Current.ToggleState.ShowCapturedArea);
+        CaptureSettings.AddColorChanger(Locale.CapturedAreaBorderColor).WithInfo(Locale.CapturedAreaBorderColorInfo).BindTo(() => AppConfig.Current.ColorState.CapturedAreaBorderColor);
         CaptureSettings.AddSeparator();
 
         // Movement Method dropdown — custom-built so we can:
@@ -1146,7 +1144,7 @@ public partial class MainWindow
         // Replaces both the old generic-enum dropdown AND the standalone "Use controller for aim"
         // toggle — those two were redundant.
         var movementDropdown = new global::PowerAim.UI.UILibrary.ADropdown(Locale.MouseMovementMethod);
-        InputSettings.Add(movementDropdown);
+        InputSettings.Add(movementDropdown).WithInfo(Locale.MouseMovementMethodInfo);
 
         // Same list as the title-bar picker; both follow the config. Filling must not pick anything (the
         // combo box selects its first entry by itself), or the saved method is lost on every start.
@@ -1181,11 +1179,11 @@ public partial class MainWindow
         };
         refreshGamepadHint();
 
-        InputSettings.AddSlider(Locale.GamepadMinimumLT, "LT", 0.1, 0.1, 0.1, 1).BindTo(() => AppConfig.Current.SliderSettings.GamepadMinimumLT);
-        InputSettings.AddSlider(Locale.GamepadMinimumRT, "RT", 0.1, 0.1, 0.1, 1).BindTo(() => AppConfig.Current.SliderSettings.GamepadMinimumRT);
+        InputSettings.AddSlider(Locale.GamepadMinimumLT, "LT", 0.1, 0.1, 0.1, 1).WithInfo(Locale.GamepadMinimumLTInfo).BindTo(() => AppConfig.Current.SliderSettings.GamepadMinimumLT);
+        InputSettings.AddSlider(Locale.GamepadMinimumRT, "RT", 0.1, 0.1, 0.1, 1).WithInfo(Locale.GamepadMinimumRTInfo).BindTo(() => AppConfig.Current.SliderSettings.GamepadMinimumRT);
 
         InputSettings.AddCredit(Locale.FireMaxDelay, Locale.FireDelayInfo.FormatWith(Environment.NewLine));
-        InputSettings.AddSlider(Locale.FireMaxDelay, Locale.Seconds, 0.01, 0.1, 0.00, 2).BindTo(() => AppConfig.Current.SliderSettings.FirePressDelay);
+        InputSettings.AddSlider(Locale.FireMaxDelay, Locale.Seconds, 0.01, 0.1, 0.00, 2).WithInfo(Locale.FireMaxDelayInfo).BindTo(() => AppConfig.Current.SliderSettings.FirePressDelay);
         InputSettings.AddSeparator();
 
     }

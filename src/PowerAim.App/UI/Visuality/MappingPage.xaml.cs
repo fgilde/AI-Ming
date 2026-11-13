@@ -62,7 +62,7 @@ public partial class MappingPage : System.Windows.Controls.UserControl
         var bm = MainWindow.Instance?.BindingManager;
         if (bm is null) return;
         ActiveHost.Children.Clear();
-        ActiveHost.AddToggleWithKeyBind(Locale.MappingActive, "MappingActive", bm)
+        ActiveHost.AddToggleWithKeyBind(Locale.MappingActive, "MappingActive", bm).WithInfo(Locale.MappingActiveInfo)
             .BindTo(() => AppConfig.Current.ToggleState.MappingActive);
         _activeToggleBuilt = true;
     }

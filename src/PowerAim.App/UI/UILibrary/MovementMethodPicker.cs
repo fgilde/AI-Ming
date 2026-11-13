@@ -172,7 +172,7 @@ public sealed class MovementMethodPicker : Button
             Cursor = Cursors.Hand,
             Template = PlainTemplate(6),
         };
-        if (m == MouseMovementMethod.Gamepad) row.ToolTip = Locale.UseControllerForAimTooltip;
+        if (m == MouseMovementMethod.Gamepad) row.WithInfo(Locale.UseControllerForAimTooltip);
         if (!current)
         {
             row.MouseEnter += (_, _) => row.Background = hover;

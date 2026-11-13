@@ -1,6 +1,7 @@
 <visuality:BaseDialog x:Class="PowerAim.UI.Visuality.OcrRegionsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:PowerAim.Extensions"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:visuality="clr-namespace:PowerAim.UI.Visuality"
@@ -136,13 +137,13 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Name'}" Foreground="{DynamicResource FluentTextSecondary}"
+                                <TextBlock ext:Info.Key="OcrRegionNameInfo" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Name'}" Foreground="{DynamicResource FluentTextSecondary}"
                                            FontFamily="Segoe UI Variable Text" FontSize="12" />
                                 <TextBox x:Name="NameBox" Margin="0,4,0,0" MinHeight="28"
                                          TextChanged="NameBox_TextChanged" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Kind'}" Foreground="{DynamicResource FluentTextSecondary}"
+                                <TextBlock ext:Info.Key="OcrRegionKindInfo" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Kind'}" Foreground="{DynamicResource FluentTextSecondary}"
                                            FontFamily="Segoe UI Variable Text" FontSize="12" />
                                 <ComboBox x:Name="KindCombo" Margin="0,4,0,0" MinHeight="28"
                                           SelectionChanged="KindCombo_SelectionChanged">
@@ -159,7 +160,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ScreenRectangle'}"
+                            <TextBlock ext:Info.Key="OcrRegionRectInfo" Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ScreenRectangle'}"
                                        Foreground="{DynamicResource FluentTextSecondary}"
                                        FontFamily="Segoe UI Variable Text" FontSize="12"
                                        VerticalAlignment="Center" />
@@ -210,7 +211,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="60" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='BinarizeThreshold'}"
+                            <TextBlock ext:Info.Key="OcrThresholdInfo" Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='BinarizeThreshold'}"
                                        Foreground="{DynamicResource FluentTextSecondary}"
                                        FontFamily="Segoe UI Variable Text" FontSize="12"
                                        VerticalAlignment="Center" />
@@ -225,14 +226,14 @@
                                        HorizontalAlignment="Right"
                                        Text="140" />
                         </Grid>
-                        <CheckBox x:Name="InvertBox" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrInvertCheckbox'}"
+                        <CheckBox ext:Info.Key="OcrInvertInfo" x:Name="InvertBox" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrInvertCheckbox'}"
                                   Foreground="{DynamicResource FluentTextPrimary}"
                                   FontFamily="Segoe UI Variable Text" FontSize="13"
                                   Margin="0,0,0,12"
                                   Checked="InvertBox_Toggle" Unchecked="InvertBox_Toggle" />
 
                         <!-- Live preview -->
-                        <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='LivePreview'}"
+                        <TextBlock ext:Info.Key="OcrLivePreviewInfo" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='LivePreview'}"
                                    Foreground="{DynamicResource FluentTextSecondary}"
                                    FontFamily="Segoe UI Variable Text" FontSize="12" Margin="0,4,0,4" />
                         <Border Background="Black" CornerRadius="4" Padding="6" Margin="0,0,0,8">
@@ -279,31 +280,31 @@
                     </Grid.RowDefinitions>
                     <CheckBox Grid.Row="0" Grid.Column="0" x:Name="OptMaxChannelBox" Margin="0,2,8,4"
                               Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptMaxChannelGrayscale'}"
-                              ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptMaxChannelGrayscaleTooltip'}"
+                              ext:Info.Key="OcrOptMaxChannelGrayscaleTooltip"
                               Foreground="{DynamicResource FluentTextPrimary}"
                               FontFamily="Segoe UI Variable Text" FontSize="13"
                               Checked="OptMaxChannel_Toggle" Unchecked="OptMaxChannel_Toggle" />
                     <CheckBox Grid.Row="0" Grid.Column="1" x:Name="OptSubstituteBox" Margin="8,2,0,4"
                               Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptSubstituteLettersToDigits'}"
-                              ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptSubstituteLettersToDigitsTooltip'}"
+                              ext:Info.Key="OcrOptSubstituteLettersToDigitsTooltip"
                               Foreground="{DynamicResource FluentTextPrimary}"
                               FontFamily="Segoe UI Variable Text" FontSize="13"
                               Checked="OptSubstitute_Toggle" Unchecked="OptSubstitute_Toggle" />
                     <CheckBox Grid.Row="1" Grid.Column="0" x:Name="OptStrictParseBox" Margin="0,2,8,4"
                               Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptStrictNumberParsing'}"
-                              ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptStrictNumberParsingTooltip'}"
+                              ext:Info.Key="OcrOptStrictNumberParsingTooltip"
                               Foreground="{DynamicResource FluentTextPrimary}"
                               FontFamily="Segoe UI Variable Text" FontSize="13"
                               Checked="OptStrictParse_Toggle" Unchecked="OptStrictParse_Toggle" />
                     <CheckBox Grid.Row="1" Grid.Column="1" x:Name="OptDpiBox" Margin="8,2,0,4"
                               Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptUseUserDefinedDpi'}"
-                              ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptUseUserDefinedDpiTooltip'}"
+                              ext:Info.Key="OcrOptUseUserDefinedDpiTooltip"
                               Foreground="{DynamicResource FluentTextPrimary}"
                               FontFamily="Segoe UI Variable Text" FontSize="13"
                               Checked="OptDpi_Toggle" Unchecked="OptDpi_Toggle" />
                     <CheckBox Grid.Row="2" Grid.Column="0" x:Name="OptOtsuBox" Margin="0,2,8,4"
                               Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptUseOtsuFallback'}"
-                              ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptUseOtsuFallbackTooltip'}"
+                              ext:Info.Key="OcrOptUseOtsuFallbackTooltip"
                               Foreground="{DynamicResource FluentTextPrimary}"
                               FontFamily="Segoe UI Variable Text" FontSize="13"
                               Checked="OptOtsu_Toggle" Unchecked="OptOtsu_Toggle" />
@@ -314,12 +315,12 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptStickyLastValidMs'}"
-                                   ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptStickyLastValidMsTooltip'}"
+                                   ext:Info.Key="OcrOptStickyLastValidMsTooltip"
                                    Foreground="{DynamicResource FluentTextPrimary}"
                                    FontFamily="Segoe UI Variable Text" FontSize="13"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1" x:Name="OptStickyMsBox" MinHeight="28"
-                                 ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrOptStickyLastValidMsTooltip'}"
+                                 ext:Info.Key="OcrOptStickyLastValidMsTooltip"
                                  TextChanged="OptStickyMs_Changed" />
                     </Grid>
                 </Grid>
@@ -335,7 +336,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox x:Name="EngineEnabledBox" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrEngineRunning'}"
+                <CheckBox ext:Info.Key="EnableHudOcrTooltip" x:Name="EngineEnabledBox" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrEngineRunning'}"
                           Foreground="{DynamicResource FluentTextPrimary}"
                           FontFamily="Segoe UI Variable Text" FontSize="13"
                           Margin="0,0,16,0"
@@ -347,12 +348,12 @@
             </StackPanel>
             <Button Grid.Column="1"
                     Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='VisualEdit'}"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='VisualEditTooltip'}"
+                    ext:Info.Key="VisualEditTooltip"
                     MinWidth="140" MinHeight="34"
                     Margin="0,0,8,0" Padding="14,6,14,6"
                     Style="{DynamicResource FluentStandardButton}"
                     Click="VisualEdit_Click" />
-            <Button Grid.Column="2" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='DownloadTesseractData'}"
+            <Button ext:Info.Key="OcrDownloadDataInfo" Grid.Column="2" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='DownloadTesseractData'}"
                     MinWidth="180" MinHeight="34"
                     Margin="0,0,8,0" Padding="14,6,14,6"
                     Style="{DynamicResource FluentStandardButton}"
@@ -361,7 +362,7 @@
                     MinWidth="120" MinHeight="34"
                     Margin="0,0,8,0" Padding="14,6,14,6"
                     Style="{DynamicResource FluentStandardButton}"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='TestEngineTooltip'}"
+                    ext:Info.Key="TestEngineTooltip"
                     Click="Test_Click" />
             <Button Grid.Column="4" Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Close'}"
                     MinWidth="96" MinHeight="34"

@@ -1,6 +1,7 @@
 <visuality:BaseDialog x:Class="PowerAim.UI.Visuality.RecoilPatternsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ext="clr-namespace:PowerAim.Extensions"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:visuality="clr-namespace:PowerAim.UI.Visuality"
@@ -29,7 +30,7 @@
                            Foreground="{DynamicResource FluentAccent}"
                            FontSize="14"
                            VerticalAlignment="Center" />
-                <TextBlock Margin="10,0,0,0"
+                <TextBlock ext:Info.Key="RecoilPatternsInfo" Margin="10,0,0,0"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource FluentTextPrimary}"
                            FontFamily="Segoe UI Variable Display"
@@ -100,7 +101,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" x:Name="RecordButton"
+                        <Button ext:Info.Key="RecordPatternInfo" Grid.Column="0" x:Name="RecordButton"
                                 Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='RecordPattern2s'}"
                                 Style="{DynamicResource FluentAccentButton}"
                                 MinHeight="34"
@@ -176,7 +177,7 @@
                         CornerRadius="6"
                         Padding="14">
                     <StackPanel>
-                        <CheckBox x:Name="EnablePlaybackBox"
+                        <CheckBox ext:Info.Key="RecoilPatternLegacyInfo" x:Name="EnablePlaybackBox"
                                   Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='UsePatternPlayback'}"
                                   Foreground="{DynamicResource FluentTextPrimary}"
                                   FontFamily="Segoe UI Variable Text" FontSize="13"
@@ -189,7 +190,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="60" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='PatternStrength'}"
+                            <TextBlock ext:Info.Key="RecoilPatternLegacyInfo" Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='PatternStrength'}"
                                        Foreground="{DynamicResource FluentTextSecondary}"
                                        FontFamily="Segoe UI Variable Text" FontSize="12"
                                        VerticalAlignment="Center" />

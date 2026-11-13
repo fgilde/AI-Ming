@@ -66,26 +66,26 @@ public partial class LiveTuningWindow
         var pad = AppConfig.Current.ControllerSettings;
 
         SettingsPanel.AddTitle(string.IsNullOrWhiteSpace(_profile.Name) ? "—" : _profile.Name, false);
-        SettingsPanel.AddSlider(Locale.MouseSensitivity, Locale.Sensitivity, 0.001, 0.001, 0.0001, 1, false, 4, false)
+        SettingsPanel.AddSlider(Locale.MouseSensitivity, Locale.Sensitivity, 0.001, 0.001, 0.0001, 1, false, 4, false).WithInfo(Locale.MouseSensitivityInfo)
             .BindTo(() => _profile.Sensitivity);
-        SettingsPanel.AddSlider(Locale.AimSpeedMultiplier, "×", 0.5, 0.1, 1, 10, false, 1, false)
+        SettingsPanel.AddSlider(Locale.AimSpeedMultiplier, "×", 0.5, 0.1, 1, 10, false, 1, false).WithInfo(Locale.AimSpeedMultiplierHint)
             .BindTo(() => _profile.AimSpeedMultiplier);
         SettingsPanel.AddSlider(Locale.AimLatencyCompensation, "ms", 5, 5, 0, 200, false, 0, false)
-            .InitWith(s => s.ToolTip = Locale.AimLatencyCompensationTooltip)
+            .InitWith(s => s.WithInfo(Locale.AimLatencyCompensationTooltip))
             .BindTo(() => _profile.LatencyCompensationMs);
-        SettingsPanel.AddSlider(Locale.AimReactionDelay, "ms", 10, 10, 0, 500, false, 0, false)
+        SettingsPanel.AddSlider(Locale.AimReactionDelay, "ms", 10, 10, 0, 500, false, 0, false).WithInfo(Locale.AimReactionDelayTooltip)
             .BindTo(() => _profile.ReactionDelayMs);
-        SettingsPanel.AddSlider(Locale.AimDeadzone, Locale.Pixels, 1, 1, 0, 20)
+        SettingsPanel.AddSlider(Locale.AimDeadzone, Locale.Pixels, 1, 1, 0, 20).WithInfo(Locale.AimDeadzoneTooltip)
             .BindTo(() => _profile.DeadzonePx);
 
         SettingsPanel.AddTitle(Locale.StickOutputTitle, false);
-        SettingsPanel.AddSlider(Locale.StickTurnSpeed, "px/s", 50, 100, 100, 20000, false, 0, false)
+        SettingsPanel.AddSlider(Locale.StickTurnSpeed, "px/s", 50, 100, 100, 20000, false, 0, false).WithInfo(Locale.StickTurnSpeedTooltip)
             .BindTo(() => pad.StickTurnSpeedPxPerSec);
-        SettingsPanel.AddSlider(Locale.StickMaxOutput, "%", 1, 1, 5, 100, false, 0, false)
+        SettingsPanel.AddSlider(Locale.StickMaxOutput, "%", 1, 1, 5, 100, false, 0, false).WithInfo(Locale.StickMaxOutputTooltip)
             .BindTo(() => pad.MaxOutputPct);
-        SettingsPanel.AddSlider(Locale.StickManualOverride, "%", 1, 1, 0, 100, false, 0, false)
+        SettingsPanel.AddSlider(Locale.StickManualOverride, "%", 1, 1, 0, 100, false, 0, false).WithInfo(Locale.StickManualOverrideTooltip)
             .BindTo(() => pad.ManualOverridePct);
-        SettingsPanel.AddSlider(Locale.StickAntiStrafe, Locale.Amount, 1, 1, 0, 50, false, 0, false)
+        SettingsPanel.AddSlider(Locale.StickAntiStrafe, Locale.Amount, 1, 1, 0, 50, false, 0, false).WithInfo(Locale.StickAntiStrafeTooltip)
             .BindTo(() => pad.AntiStrafePct);
 
         SettingsPanel.AddButton(Locale.ResetResponseDefaults).Reader.Click += (_, _) =>

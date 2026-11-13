@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerAim.UI.UILibrary.TriggerEdit"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:PowerAim.Extensions"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:PowerAim.UI.UILibrary" 
@@ -64,7 +65,7 @@
                         <TextBlock Style="{StaticResource SectionTitleBig}" Text="Trigger" />
                         <TextBlock Style="{StaticResource SectionSubtitle}" Text="Name and active state" />
                     </StackPanel>
-                    <local:AToggle Grid.Column="2"
+                    <local:AToggle ext:Info.Key="TriggerEnabledInfo" Grid.Column="2"
                                        Background="Transparent" BorderBrush="Transparent"
                                        Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='EnabledActive'}"
                                        VerticalAlignment="Center"
@@ -88,7 +89,7 @@
                         <TextBlock Text="&#xE7C8;" Style="{StaticResource SectionIconGlyph}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource SectionTitleBig}" Text="Match process (optional)" />
+                        <TextBlock ext:Info.Key="MatchProcessInfo" Style="{StaticResource SectionTitleBig}" Text="Match process (optional)" />
                         <TextBlock Style="{StaticResource SectionSubtitle}" Text="Only fire while a process matching the pattern is focused" />
                     </StackPanel>
                 </Grid>
@@ -116,7 +117,7 @@
                         <TextBlock Text="&#xE945;" Style="{StaticResource SectionIconGlyph}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource SectionTitleBig}"
+                        <TextBlock ext:Info.Key="TriggerActionsInfo" Style="{StaticResource SectionTitleBig}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='LabelTriggerActions'}" />
                         <TextBlock Style="{StaticResource SectionSubtitle}" Text="Keys or buttons to send when triggered" />
                     </StackPanel>
@@ -152,7 +153,7 @@
                     </StackPanel>
                 </Grid>
 
-                <local:AToggle Background="Transparent" BorderBrush="Transparent"
+                <local:AToggle ext:Info.Key="NeedsDetectionInfo" Background="Transparent" BorderBrush="Transparent"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='NeedsDetection'}"
                                    Checked="{Binding Trigger.NeedsDetection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Style="{StaticResource FluentCaption}"
@@ -164,7 +165,7 @@
                 <StackPanel Visibility="{Binding Trigger.NeedsDetection, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource boolToVis}}">
                     <Border BorderBrush="{DynamicResource FluentStroke}" BorderThickness="0,1,0,0" Margin="0,4,0,12" />
 
-                    <local:AToggle Background="Transparent" BorderBrush="Transparent"
+                    <local:AToggle ext:Info.Key="ChargeModeInfo" Background="Transparent" BorderBrush="Transparent"
                                        Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ChargeMode'}"
                                        Checked="{Binding Trigger.ChargeMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock x:Name="ChargeModeDescription"
@@ -183,7 +184,7 @@
                             Margin="0,6,0,6"
                             Visibility="{Binding Trigger.ChargeMode, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource boolToVis}}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FluentCaption}"
+                            <TextBlock ext:Info.Key="TriggerBeginCheckInfo" Style="{StaticResource FluentCaption}"
                                        Text="When charging begins"
                                        Margin="0,0,0,6" />
                             <Grid x:Name="ChargeEnterIntersectionBox">
@@ -203,7 +204,7 @@
                             Padding="12,8,12,10"
                             Margin="0,0,0,0">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource FluentCaption}"
+                            <TextBlock ext:Info.Key="TriggerFireCheckInfo" Style="{StaticResource FluentCaption}"
                                        Text="When trigger fires"
                                        Margin="0,0,0,6" />
                             <Grid x:Name="IntersectionBox">
@@ -243,12 +244,12 @@
                         <TextBlock Text="&#xE765;" Style="{StaticResource SectionIconGlyph}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource SectionTitleBig}"
+                        <TextBlock ext:Info.Key="TriggerKeysInfo" Style="{StaticResource SectionTitleBig}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='LabelTriggerKeys'}" />
                         <TextBlock Style="{StaticResource SectionSubtitle}" Text="Keys that must be pressed for the trigger to run" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,0">
-                        <TextBlock VerticalAlignment="Center" Margin="0,-10,18,0"
+                        <TextBlock ext:Info.Key="TriggerKeysOperatorInfo" VerticalAlignment="Center" Margin="0,-10,18,0"
                                    Foreground="{DynamicResource FluentTextSecondary}"
                                    FontFamily="Segoe UI Variable Text"
                                    FontSize="13"
@@ -279,12 +280,12 @@
                         <TextBlock Text="&#xE711;" Style="{StaticResource SectionIconGlyph}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource SectionTitleBig}"
+                        <TextBlock ext:Info.Key="AntiTriggerKeysInfo" Style="{StaticResource SectionTitleBig}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AntiTriggerKeys'}" />
                         <TextBlock Style="{StaticResource SectionSubtitle}" Text="Keys that block the trigger when pressed" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,0">
-                        <TextBlock VerticalAlignment="Center" Margin="0,-10,18,0"
+                        <TextBlock ext:Info.Key="AntiTriggerKeysOperatorInfo" VerticalAlignment="Center" Margin="0,-10,18,0"
                                    Foreground="{DynamicResource FluentTextSecondary}"
                                    FontFamily="Segoe UI Variable Text"
                                    FontSize="13"
@@ -314,7 +315,7 @@
                         <TextBlock Text="&#xE721;" Style="{StaticResource SectionIconGlyph}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource SectionTitleBig}"
+                        <TextBlock ext:Info.Key="OcrConditionsInfo" Style="{StaticResource SectionTitleBig}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrConditions'}" />
                         <TextBlock Style="{StaticResource SectionSubtitle}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OcrConditionsTreeHelp'}"
@@ -337,7 +338,7 @@
                         <TextBlock Text="&#xE894;" Style="{StaticResource SectionIconGlyph}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource SectionTitleBig}"
+                        <TextBlock ext:Info.Key="AntiOcrConditionsInfo" Style="{StaticResource SectionTitleBig}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AntiOcrConditions'}" />
                         <TextBlock Style="{StaticResource SectionSubtitle}"
                                    Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AntiOcrConditionsTreeHelp'}"

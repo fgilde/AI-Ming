@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerAim.UI.UILibrary.MappingProfileList"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:PowerAim.Extensions"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:uiLibrary="clr-namespace:PowerAim.UI.UILibrary"
@@ -84,7 +85,7 @@
                             MinHeight="34"
                             Margin="0,8,0,0"
                             Click="NewProfileBtn_Click"
-                            ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='NewProfileTooltip'}">
+                            ext:Info.Key="NewProfileTooltip">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='NewProfile'}" VerticalAlignment="Center" />
                             <TextBlock Text=" ▾"

@@ -1,3 +1,4 @@
+using PowerAim.Extensions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -52,7 +53,7 @@ namespace PowerAim.UI.UILibrary
             root.Children.Add(Box(DescriptionProperty, multiline: true, Locale.RuleDescriptionTooltip));
 
             _generate.Content = Locale.RuleGenerate;
-            _generate.ToolTip = Locale.RuleGenerateTooltip;
+            _generate.WithInfo(Locale.RuleGenerateTooltip);
             _generate.SetResourceReference(StyleProperty, "FluentStandardButton");
             _generate.Click += async (_, _) =>
             {

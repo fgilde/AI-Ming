@@ -206,24 +206,24 @@ namespace PowerAim.UI.UILibrary
             {
             TunePanel.Children.Clear();
 
-            TunePanel.AddToggle(Locale.SmartAimEnabled, t => t.ToolTip = Locale.SmartAimEnabledTooltip)
+            TunePanel.AddToggle(Locale.SmartAimEnabled, t => t.WithInfo(Locale.SmartAimEnabledTooltip))
                 .BindTo(() => Profile!.SmartAim);
 
             // Sensitivity: fine-grained for high-DPI mice (issue #10) — 0.001 steps, no snap, 4 decimals.
             // Applies in both modes (different formula), so it's always shown.
-            TunePanel.AddSlider(Locale.MouseSensitivity, Locale.Sensitivity, 0.001, 0.001, 0.0001, 1, false, 4, false)
+            TunePanel.AddSlider(Locale.MouseSensitivity, Locale.Sensitivity, 0.001, 0.001, 0.0001, 1, false, 4, false).WithInfo(Locale.MouseSensitivityInfo)
                 .BindTo(() => Profile!.Sensitivity);
 
             // Extra gain past "full correction per frame" for setups where even max sensitivity is too
             // slow (high-DPI mouse + low in-game sensitivity — issue #10). 1 = off. Smart-path only.
             var speedSlider = TunePanel.AddSlider(Locale.AimSpeedMultiplier, "×", 0.5, 0.1, 1, 10, false, 1, false);
-            speedSlider.ToolTip = Locale.AimSpeedMultiplierHint;
+            speedSlider.WithInfo(Locale.AimSpeedMultiplierHint);
             speedSlider.BindTo(() => Profile!.AimSpeedMultiplier);
 
             // Measure how far the game's view moves per unit of mouse input and apply a matching
             // sensitivity to THIS profile (re-added on request — the closed loop converges without it,
             // but calibration makes the slider game-independent instead of trial-and-error per game).
-            TunePanel.AddButton(Locale.CalibrateSensitivity).Reader.Click += (_, _) =>
+            TunePanel.AddButton(Locale.CalibrateSensitivity).WithInfo(Locale.CalibrateSensitivityInfo).Reader.Click += (_, _) =>
                 new PowerAim.UI.Visuality.CalibrationWizardDialog
                 {
                     Owner = System.Windows.Window.GetWindow(this),
@@ -237,14 +237,14 @@ namespace PowerAim.UI.UILibrary
             if (Profile!.SmartAim)
             {
                 TunePanel.AddSlider(Locale.AimDeadzone, Locale.Pixels, 1, 1, 0, 20)
-                    .InitWith(s => s.ToolTip = Locale.AimDeadzoneTooltip)
+                    .InitWith(s => s.WithInfo(Locale.AimDeadzoneTooltip))
                     .BindTo(() => Profile!.DeadzonePx);
 
                 _buildingTunePanel = true;
                 TunePanel.AddDropdown(Locale.AimEngineLabel, Profile!.AimEngine,
-                    v => { if (!_buildingTunePanel) Profile!.AimEngine = v; }, d => d.ToolTip = Locale.AimEngineTooltip);
+                    v => { if (!_buildingTunePanel) Profile!.AimEngine = v; }, d => d.WithInfo(Locale.AimEngineTooltip));
                 TunePanel.AddSlider(Locale.AimLatencyCompensation, "ms", 5, 5, 0, 200, false, 0, false)
-                    .InitWith(s => s.ToolTip = Locale.AimLatencyCompensationTooltip)
+                    .InitWith(s => s.WithInfo(Locale.AimLatencyCompensationTooltip))
                     .BindTo(() => Profile!.LatencyCompensationMs);
 
                 // Smoothing mode dropdown (replaces the old boolean that silently ran a fixed EMA).
@@ -255,55 +255,55 @@ namespace PowerAim.UI.UILibrary
                 // Movement path (Lerp = snappy/robotic direct aim)
                 _buildingTunePanel = true;
                 TunePanel.AddDropdown(Locale.MovementPath, Profile!.MovementPathType,
-                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; });
+                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; }).WithInfo(Locale.MovementPathInfo);
 
                 TunePanel.AddDropdown(Locale.AimSmoothing, Profile!.SmoothingMode,
                         new[] { AimSmoothingMode.None, AimSmoothingMode.Ema, AimSmoothingMode.OneEuro, AimSmoothingMode.Pid },
                         v => { if (!_buildingTunePanel) Profile!.SmoothingMode = v; },
-                        toStringFn: SmoothingLabel);
+                        toStringFn: SmoothingLabel).WithInfo(Locale.AimSmoothingInfo);
 
                 // 1€ filter has two intuitive params — only meaningful (and only shown) in OneEuro mode.
                 if (Profile!.SmoothingMode == AimSmoothingMode.OneEuro)
                 {
                     TunePanel.AddSlider(Locale.AimSmoothingCutoff, Locale.Amount, 0.1, 0.1, 0.1, 10, false, 2, false)
-                        .InitWith(s => s.ToolTip = Locale.AimSmoothingCutoffTooltip)
+                        .InitWith(s => s.WithInfo(Locale.AimSmoothingCutoffTooltip))
                         .BindTo(() => Profile!.OneEuroMinCutoff);
                     TunePanel.AddSlider(Locale.AimSmoothingBeta, Locale.Amount, 0.05, 0.05, 0, 5, false, 2, false)
-                        .InitWith(s => s.ToolTip = Locale.AimSmoothingBetaTooltip)
+                        .InitWith(s => s.WithInfo(Locale.AimSmoothingBetaTooltip))
                         .BindTo(() => Profile!.OneEuroBeta);
                 }
 
                 if (Profile!.SmoothingMode == AimSmoothingMode.Pid)
                 {
-                    TunePanel.AddSlider("PID Kp", Locale.Amount, 0.01, 0.01, 0.01, 5, false, 2, false)
+                    TunePanel.AddSlider("PID Kp", Locale.Amount, 0.01, 0.01, 0.01, 5, false, 2, false).WithInfo(Locale.AimPidKpInfo)
                         .BindTo(() => Profile!.PidKp);
-                    TunePanel.AddSlider("PID Ki", Locale.Amount, 0.01, 0.01, 0, 2, false, 2, false)
+                    TunePanel.AddSlider("PID Ki", Locale.Amount, 0.01, 0.01, 0, 2, false, 2, false).WithInfo(Locale.AimPidKiInfo)
                         .BindTo(() => Profile!.PidKi);
-                    TunePanel.AddSlider("PID Kd", Locale.Amount, 0.01, 0.01, 0, 2, false, 2, false)
+                    TunePanel.AddSlider("PID Kd", Locale.Amount, 0.01, 0.01, 0, 2, false, 2, false).WithInfo(Locale.AimPidKdInfo)
                         .BindTo(() => Profile!.PidKd);
                 }
 
                 // How far the lock follows the same enemy before re-acquiring (issue #19). Applies in
                 // both smart modes: sticky-nearest radius AND the tracking re-adopt radius.
                 TunePanel.AddSlider(Locale.AimStickyRadius, Locale.Pixels, 10, 10, 40, 1200, false, 0, false)
-                    .InitWith(s => s.ToolTip = Locale.AimStickyRadiusTooltip)
+                    .InitWith(s => s.WithInfo(Locale.AimStickyRadiusTooltip))
                     .BindTo(() => Profile!.StickyRadiusPx);
 
-                TunePanel.AddToggle(Locale.AimTargetTracking, t => t.ToolTip = Locale.AimTargetTrackingTooltip)
+                TunePanel.AddToggle(Locale.AimTargetTracking, t => t.WithInfo(Locale.AimTargetTrackingTooltip))
                     .BindTo(() => Profile!.UseTargetTracking);
                 if (Profile!.UseTargetTracking)
                 {
                     TunePanel.AddSlider(Locale.AimCoastFrames, Locale.Amount, 1, 1, 1, 20)
-                        .InitWith(s => s.ToolTip = Locale.AimCoastFramesTooltip)
+                        .InitWith(s => s.WithInfo(Locale.AimCoastFramesTooltip))
                         .BindTo(() => Profile!.CoastFrames);
                     TunePanel.AddSlider(Locale.AimMinTrackedFrames, Locale.Amount, 1, 1, 0, 10)
-                        .InitWith(s => s.ToolTip = Locale.AimMinTrackedFramesTooltip)
+                        .InitWith(s => s.WithInfo(Locale.AimMinTrackedFramesTooltip))
                         .BindTo(() => Profile!.MinTrackedFrames);
                     TunePanel.AddSlider(Locale.AimTrackConfidenceDecay, "ms", 10, 10, 0, 1000, false, 0, false)
-                        .InitWith(s => s.ToolTip = Locale.AimTrackConfidenceDecayTooltip)
+                        .InitWith(s => s.WithInfo(Locale.AimTrackConfidenceDecayTooltip))
                         .BindTo(() => Profile!.TrackConfidenceDecayMs);
                     TunePanel.AddSlider(Locale.AimSwitchDelay, Locale.Amount, 1, 1, 1, 20)
-                        .InitWith(s => s.ToolTip = Locale.AimSwitchDelayTooltip)
+                        .InitWith(s => s.WithInfo(Locale.AimSwitchDelayTooltip))
                         .BindTo(() => Profile!.SwitchFrames);
                 }
             }
@@ -311,55 +311,55 @@ namespace PowerAim.UI.UILibrary
             {
                 // Legacy-path feel — moved here from the old global menu (the smart path uses
                 // SmoothingMode + target tracking instead and ignores these).
-                TunePanel.AddToggle(Locale.EMASmoothening).BindTo(() => Profile!.EmaSmoothing);
-                TunePanel.AddToggle(Locale.Predictions).BindTo(() => Profile!.Predictions);
+                TunePanel.AddToggle(Locale.EMASmoothening).WithInfo(Locale.EMASmootheningInfo).BindTo(() => Profile!.EmaSmoothing);
+                TunePanel.AddToggle(Locale.Predictions).WithInfo(Locale.PredictionsInfo).BindTo(() => Profile!.Predictions);
                 _buildingTunePanel = true;
                 _buildingTunePanel = true;
                 TunePanel.AddDropdown(Locale.MovementPath, Profile!.MovementPathType,
-                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; });
+                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; }).WithInfo(Locale.MovementPathInfo);
                 TunePanel.AddDropdown(Locale.PredictionMethod, Profile!.PredictionMethod,
-                    v => { if (!_buildingTunePanel) Profile!.PredictionMethod = v; });
+                    v => { if (!_buildingTunePanel) Profile!.PredictionMethod = v; }).WithInfo(Locale.PredictionMethodInfo);
             }
             // RandomAimPoint lives in the Aim-region section of the XAML (it picks a point INSIDE the
             // region), not here.
 
             TunePanel.AddSlider(Locale.AimReactionDelay, "ms", 10, 10, 0, 500, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.AimReactionDelayTooltip)
+                .InitWith(s => s.WithInfo(Locale.AimReactionDelayTooltip))
                 .BindTo(() => Profile!.ReactionDelayMs);
 
             // Aim point on top of the region: per-class rules, distance-dependent and fixed offset,
             // pose keypoints. Applies to both aim paths.
-            TunePanel.AddButton(Locale.AimClassRules, b => b.ToolTip = Locale.AimClassRulesTooltip).Reader.Click += (_, _) =>
+            TunePanel.AddButton(Locale.AimClassRules, b => b.WithInfo(Locale.AimClassRulesTooltip)).Reader.Click += (_, _) =>
                 PowerAim.UI.Visuality.ClassRulesDialog.ShowFor(Profile!, Window.GetWindow(this));
-            TunePanel.AddToggle(Locale.AimDynamicOffset, t => t.ToolTip = Locale.AimDynamicOffsetTooltip)
+            TunePanel.AddToggle(Locale.AimDynamicOffset, t => t.WithInfo(Locale.AimDynamicOffsetTooltip))
                 .BindTo(() => Profile!.DynamicOffset);
             if (Profile!.DynamicOffset)
             {
                 TunePanel.AddSlider(Locale.AimDynamicMinArea, "%", 0.01, 0.01, 0, 5, false, 2, false)
-                    .InitWith(s => s.ToolTip = Locale.AimDynamicMinAreaTooltip)
+                    .InitWith(s => s.WithInfo(Locale.AimDynamicMinAreaTooltip))
                     .BindTo(() => Profile!.DynamicMinAreaPct);
                 TunePanel.AddSlider(Locale.AimDynamicMaxArea, "%", 0.1, 0.1, 0.1, 50, false, 1, false)
-                    .InitWith(s => s.ToolTip = Locale.AimDynamicMaxAreaTooltip)
+                    .InitWith(s => s.WithInfo(Locale.AimDynamicMaxAreaTooltip))
                     .BindTo(() => Profile!.DynamicMaxAreaPct);
             }
             TunePanel.AddSlider(Locale.AimAdditionalOffsetX, Locale.Pixels, 1, 1, -100, 100, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.AimAdditionalOffsetTooltip)
+                .InitWith(s => s.WithInfo(Locale.AimAdditionalOffsetTooltip))
                 .BindTo(() => Profile!.AdditionalOffsetX);
             TunePanel.AddSlider(Locale.AimAdditionalOffsetY, Locale.Pixels, 1, 1, -100, 100, false, 0, false)
-                .InitWith(s => s.ToolTip = Locale.AimAdditionalOffsetTooltip)
+                .InitWith(s => s.WithInfo(Locale.AimAdditionalOffsetTooltip))
                 .BindTo(() => Profile!.AdditionalOffsetY);
             _buildingTunePanel = true;
             TunePanel.AddDropdown(Locale.AimPoseTarget, Profile!.PoseTarget,
-                v => { if (!_buildingTunePanel) Profile!.PoseTarget = v; }, d => d.ToolTip = Locale.AimPoseTargetTooltip);
+                v => { if (!_buildingTunePanel) Profile!.PoseTarget = v; }, d => d.WithInfo(Locale.AimPoseTargetTooltip));
             if (Profile!.PoseTarget != PoseAimTarget.Off)
             {
                 TunePanel.AddSlider(Locale.AimKeypointConfidence, Locale.Amount, 0.05, 0.05, 0, 1, false, 2, false)
-                    .InitWith(s => s.ToolTip = Locale.AimKeypointConfidenceTooltip)
+                    .InitWith(s => s.WithInfo(Locale.AimKeypointConfidenceTooltip))
                     .BindTo(() => Profile!.KeypointMinConfidence);
             }
 
             // Which enemy first: an optional target rule, written by hand, from a preset or from a description.
-            TunePanel.AddToggle(Locale.AimUseTargetRule, t => t.ToolTip = Locale.AimUseTargetRuleTooltip)
+            TunePanel.AddToggle(Locale.AimUseTargetRule, t => t.WithInfo(Locale.AimUseTargetRuleTooltip))
                 .BindTo(() => Profile!.UseTargetRule);
             var ruleEditor = new RuleEditor(PowerAim.AI.Rules.RuleKind.AimScore) { Margin = new Thickness(0, 0, 0, 8) };
             ruleEditor.SetBinding(RuleEditor.RuleProperty, new System.Windows.Data.Binding(nameof(AimProfile.TargetRule)) { Source = Profile, Mode = System.Windows.Data.BindingMode.TwoWay });

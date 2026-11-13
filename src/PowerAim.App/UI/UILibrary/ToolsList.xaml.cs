@@ -201,7 +201,7 @@ public partial class ToolsList : UserControl
     private FrameworkElement BuildAntiAfkPanel()
     {
         var p = new StackPanel();
-        p.AddSlider(Locale.AntiAfkInterval, Locale.Seconds, 1, 5, 5, 300)
+        p.AddSlider(Locale.AntiAfkInterval, Locale.Seconds, 1, 5, 5, 300).WithInfo(Locale.AntiAfkIntervalInfo)
             .BindTo(() => AppConfig.Current.SliderSettings.AntiAfkIntervalSeconds);
         p.Add<TextBlock>(t =>
         {
@@ -223,21 +223,21 @@ public partial class ToolsList : UserControl
         var p = new StackPanel();
 
         p.AddDropdown(Locale.CrosshairShape, AppConfig.Current.CrosshairSettings.Shape,
-            v => AppConfig.Current.CrosshairSettings.Shape = v);
-        p.AddSlider(Locale.CrosshairSize, Locale.Pixels, 1, 1, 4, 80).BindTo(() => AppConfig.Current.CrosshairSettings.Size);
-        p.AddSlider(Locale.CrosshairThickness, Locale.Pixels, 1, 1, 1, 10).BindTo(() => AppConfig.Current.CrosshairSettings.Thickness);
-        p.AddSlider(Locale.CrosshairGap, Locale.Pixels, 1, 1, 0, 30).BindTo(() => AppConfig.Current.CrosshairSettings.Gap);
-        p.AddSlider(Locale.CrosshairOutline, Locale.Pixels, 1, 1, 0, 4).BindTo(() => AppConfig.Current.CrosshairSettings.OutlineThickness);
-        p.AddColorChanger(Locale.CrosshairColor).BindTo(() => AppConfig.Current.CrosshairSettings.ColorValue);
-        p.AddColorChanger(Locale.CrosshairOutlineColor).BindTo(() => AppConfig.Current.CrosshairSettings.OutlineColorValue);
+            v => AppConfig.Current.CrosshairSettings.Shape = v).WithInfo(Locale.CrosshairShapeInfo);
+        p.AddSlider(Locale.CrosshairSize, Locale.Pixels, 1, 1, 4, 80).WithInfo(Locale.CrosshairSizeInfo).BindTo(() => AppConfig.Current.CrosshairSettings.Size);
+        p.AddSlider(Locale.CrosshairThickness, Locale.Pixels, 1, 1, 1, 10).WithInfo(Locale.CrosshairThicknessInfo).BindTo(() => AppConfig.Current.CrosshairSettings.Thickness);
+        p.AddSlider(Locale.CrosshairGap, Locale.Pixels, 1, 1, 0, 30).WithInfo(Locale.CrosshairGapInfo).BindTo(() => AppConfig.Current.CrosshairSettings.Gap);
+        p.AddSlider(Locale.CrosshairOutline, Locale.Pixels, 1, 1, 0, 4).WithInfo(Locale.CrosshairOutlineInfo).BindTo(() => AppConfig.Current.CrosshairSettings.OutlineThickness);
+        p.AddColorChanger(Locale.CrosshairColor).WithInfo(Locale.CrosshairColorInfo).BindTo(() => AppConfig.Current.CrosshairSettings.ColorValue);
+        p.AddColorChanger(Locale.CrosshairOutlineColor).WithInfo(Locale.CrosshairOutlineColorInfo).BindTo(() => AppConfig.Current.CrosshairSettings.OutlineColorValue);
 
         // Detection-flash cue + its dependent picker/duration that hide when the toggle is off.
         p.AddToggle(Locale.DetectionFlash)
-            .InitWith(t => t.ToolTip = Locale.DetectionFlashHelp)
+            .InitWith(t => t.WithInfo(Locale.DetectionFlashHelp))
             .BindTo(() => AppConfig.Current.CrosshairSettings.DetectionFlashEnabled);
-        var flashColor = p.AddColorChanger(Locale.DetectionFlashColor);
+        var flashColor = p.AddColorChanger(Locale.DetectionFlashColor).WithInfo(Locale.DetectionFlashColorInfo);
         flashColor.BindTo(() => AppConfig.Current.CrosshairSettings.DetectionFlashColorValue);
-        var flashDuration = p.AddSlider(Locale.DetectionFlashDuration, Locale.Milliseconds, 10, 10, 50, 1000)
+        var flashDuration = p.AddSlider(Locale.DetectionFlashDuration, Locale.Milliseconds, 10, 10, 50, 1000).WithInfo(Locale.DetectionFlashDurationInfo)
             .BindTo(() => AppConfig.Current.CrosshairSettings.DetectionFlashMs);
         void UpdateFlashVis()
         {
@@ -263,19 +263,19 @@ public partial class ToolsList : UserControl
         _buildingMagPanel = true;
         try
         {
-            p.AddSlider(Locale.MagnificationValue, Locale.ZoomFactor, 0.1, 0.1, ApplicationConstants.MinMagnificationFactor, ApplicationConstants.MaxMagnificationFactor)
+            p.AddSlider(Locale.MagnificationValue, Locale.ZoomFactor, 0.1, 0.1, ApplicationConstants.MinMagnificationFactor, ApplicationConstants.MaxMagnificationFactor).WithInfo(Locale.MagnificationValueInfo)
                 .BindTo(() => AppConfig.Current.SliderSettings.MagnificationFactor);
             // Scaling quality: None (sharp pixels) / SmoothHQ (native bilinear) / Enhanced (custom bicubic).
             // _buildingMagPanel ignores the combo's spurious auto-select-first onSelect during populate.
             p.AddDropdown(Locale.MagnifierScaling, AppConfig.Current.SliderSettings.MagnifierScaling,
                 new[] { MagnifierScalingMode.None, MagnifierScalingMode.SmoothHQ, MagnifierScalingMode.Enhanced },
                 v => { if (!_buildingMagPanel) AppConfig.Current.SliderSettings.MagnifierScaling = v; },
-                toStringFn: ScalingLabel);
-            p.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.MagnifierZoomInKeybind), () => AppConfig.Current.BindingSettings.MagnifierZoomInKeybind, bm);
-            p.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.MagnifierZoomOutKeybind), () => AppConfig.Current.BindingSettings.MagnifierZoomOutKeybind, bm);
-            p.AddSlider(Locale.ZoomStep, Locale.Step, 0.1, 0.1, 0.1, 4).BindTo(() => AppConfig.Current.SliderSettings.MagnificationStepFactor);
-            p.AddSlider(Locale.WindowSizeWidth, Locale.Width, 1, 10, 50, 1500).BindTo(() => AppConfig.Current.SliderSettings.MagnifierWindowWidth);
-            p.AddSlider(Locale.WindowSizeHeight, Locale.Height, 1, 10, 50, 1500).BindTo(() => AppConfig.Current.SliderSettings.MagnifierWindowHeight);
+                toStringFn: ScalingLabel).WithInfo(Locale.MagnifierScalingInfo);
+            p.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.MagnifierZoomInKeybind), () => AppConfig.Current.BindingSettings.MagnifierZoomInKeybind, bm).WithInfo(Locale.MagnifierZoomKeysInfo);
+            p.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.MagnifierZoomOutKeybind), () => AppConfig.Current.BindingSettings.MagnifierZoomOutKeybind, bm).WithInfo(Locale.MagnifierZoomKeysInfo);
+            p.AddSlider(Locale.ZoomStep, Locale.Step, 0.1, 0.1, 0.1, 4).WithInfo(Locale.ZoomStepInfo).BindTo(() => AppConfig.Current.SliderSettings.MagnificationStepFactor);
+            p.AddSlider(Locale.WindowSizeWidth, Locale.Width, 1, 10, 50, 1500).WithInfo(Locale.MagnifierWindowSizeInfo).BindTo(() => AppConfig.Current.SliderSettings.MagnifierWindowWidth);
+            p.AddSlider(Locale.WindowSizeHeight, Locale.Height, 1, 10, 50, 1500).WithInfo(Locale.MagnifierWindowSizeInfo).BindTo(() => AppConfig.Current.SliderSettings.MagnifierWindowHeight);
         }
         finally { _buildingMagPanel = false; }
         return p;

@@ -21,6 +21,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- Header: icon + title -->
@@ -61,8 +62,10 @@
                        TextWrapping="Wrap"
                        Margin="0,0,0,14" />
 
+            <ContentPresenter Grid.Row="2" x:Name="BodyHost" />
+
             <!-- Buttons -->
-            <StackPanel Grid.Row="2"
+            <StackPanel Grid.Row="3"
                         x:Name="ButtonsPanel"
                         Orientation="Horizontal"
                         HorizontalAlignment="Right" />

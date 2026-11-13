@@ -3,6 +3,7 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:PowerAim.Extensions"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:Ant="clr-namespace:AntWpf.Controls;assembly=AntWpf"
         xmlns:uiLibrary="clr-namespace:PowerAim.UI.UILibrary"
@@ -99,7 +100,7 @@
                                       Foreground="{StaticResource FluentTextSecondary}"
                                       Padding="6,4,6,4"
                                       Background="Transparent"
-                                      ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ConfigTooltip'}">
+                                      ext:Info.Key="ConfigTooltip">
                                 <MenuItem Header="{Binding Converter={StaticResource localeConverter}, ConverterParameter='SaveAsQuickConfig'}" Click="MenuItem_OnClick" />
                                 <MenuItem Header="{Binding Converter={StaticResource localeConverter}, ConverterParameter='SaveConfigAs'}" Click="MenuItemSaveAs_OnClick" />
                                 <Separator />
@@ -166,7 +167,7 @@
                                 BorderThickness="0"
                                 Visibility="Collapsed"
                                 Foreground="{StaticResource FluentAccent}"
-                                ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='RestartAsAdminTooltip'}"
+                                ext:Info.Key="RestartAsAdminTooltip"
                                 WindowChrome.IsHitTestVisibleInChrome="True"
                                 Click="RestartAsAdminButton_Click"
                                 Margin="0,0,4,0" />
@@ -183,7 +184,7 @@
                                 Margin="0,0,8,0"
                                 Visibility="Collapsed"
                                 WindowChrome.IsHitTestVisibleInChrome="True"
-                                ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='InferenceGpuTooltip'}">
+                                ext:Info.Key="InferenceGpuTooltip">
                             <Border CornerRadius="{StaticResource PillCorner}"
                                     Background="{StaticResource FluentSurface3}"
                                     BorderBrush="{StaticResource FluentStroke}"
@@ -243,7 +244,7 @@
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Foreground="{StaticResource FluentTextPrimary}"
-                                ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='FindSettingTooltip'}"
+                                ext:Info.Key="FindSettingTooltip"
                                 WindowChrome.IsHitTestVisibleInChrome="True"
                                 Margin="0,0,8,0" />
                         <Popup x:Name="GlobalSearchPopup"
@@ -467,7 +468,7 @@
                                     </Button>
                                     <Button x:Name="MenuHelpB"
                                             Tag="HelpPage"
-                                            ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='DocsHelpTooltip'}"
+                                            ext:Info.Key="DocsHelpTooltip"
                                             Style="{StaticResource NavItemButton}"
                                             Click="MenuSwitch">
                                         <Grid>
@@ -527,7 +528,7 @@
                                     </Button>
                                     <Button x:Name="AutoPlayMenuButton"
                                             Tag="AutoPlayMenu"
-                                            ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AutoPlayMenuTooltip'}"
+                                            ext:Info.Key="AutoPlayMenuTooltip"
                                             Style="{StaticResource NavItemButton}"
                                             Click="MenuSwitch">
                                         <Grid>
@@ -541,7 +542,7 @@
                                     </Button>
                                     <Button x:Name="MappingMenuButton"
                                             Tag="MappingMenu"
-                                            ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='MappingMenuTooltip'}"
+                                            ext:Info.Key="MappingMenuTooltip"
                                             Style="{StaticResource NavItemButton}"
                                             Click="MenuSwitch">
                                         <Grid>

@@ -84,15 +84,15 @@ public partial class MappingEdit : UserControl
         if (Profile == null) return;
         var p = Profile;
 
-        StickSettingsHost.AddSlider(Locale.MouseToStickSensitivity, Locale.MultiplierUnit, 0.05, 0.05, 0.1, 5.0)
+        StickSettingsHost.AddSlider(Locale.MouseToStickSensitivity, Locale.MultiplierUnit, 0.05, 0.05, 0.1, 5.0).WithInfo(Locale.MouseToStickSensitivityInfo)
             .BindTo(() => p.MouseToStickSensitivity);
-        StickSettingsHost.AddSlider(Locale.StickToMouseSensitivity, Locale.PxPerTickUnit, 1, 1, 1, 60)
+        StickSettingsHost.AddSlider(Locale.StickToMouseSensitivity, Locale.PxPerTickUnit, 1, 1, 1, 60).WithInfo(Locale.StickToMouseSensitivityInfo)
             .BindTo(() => p.StickToMouseSensitivity);
-        StickSettingsHost.AddSlider(Locale.DeadZone, Locale.FullDeflectionUnit, 0.01, 0.01, 0.0, 0.45)
+        StickSettingsHost.AddSlider(Locale.DeadZone, Locale.FullDeflectionUnit, 0.01, 0.01, 0.0, 0.45).WithInfo(Locale.MappingDeadZoneInfo)
             .BindTo(() => p.StickDeadzone);
-        StickSettingsHost.AddSlider(Locale.AntiDeadZone, Locale.FullDeflectionUnit, 0.01, 0.01, 0.0, 0.45)
+        StickSettingsHost.AddSlider(Locale.AntiDeadZone, Locale.FullDeflectionUnit, 0.01, 0.01, 0.0, 0.45).WithInfo(Locale.MappingAntiDeadZoneInfo)
             .BindTo(() => p.StickAntiDeadzone);
-        StickSettingsHost.AddSlider(Locale.MouseResponseCurve, Locale.ExponentUnit, 0.05, 0.05, 0.8, 3.0)
+        StickSettingsHost.AddSlider(Locale.MouseResponseCurve, Locale.ExponentUnit, 0.05, 0.05, 0.8, 3.0).WithInfo(Locale.MouseResponseCurveInfo)
             .BindTo(() => p.StickMouseExponent);
 
         var invY = new System.Windows.Controls.CheckBox
@@ -104,6 +104,7 @@ public partial class MappingEdit : UserControl
             FontSize = 13,
             IsChecked = p.InvertMouseY,
         };
+        invY.WithInfo(Locale.MappingInvertYInfo);
         invY.SetResourceReference(System.Windows.Controls.CheckBox.ForegroundProperty, "FluentTextPrimary");
         invY.Checked   += (_, _) => p.InvertMouseY = true;
         invY.Unchecked += (_, _) => p.InvertMouseY = false;

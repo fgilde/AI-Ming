@@ -103,6 +103,7 @@ public static class PowerAimUIExtensions
         Grid.SetColumn(panel, 1);
         var toggle = new AToggle("");
         toggle.Background = toggle.BorderBrush = Brushes.Transparent;
+        Info.SetTitle(toggle, titleBlock);
         var code = AKeyChanger.CodeFor(key);
 
         var keyCodeValue = AppConfig.Current.BindingSettings[code];
@@ -156,7 +157,7 @@ public static class PowerAimUIExtensions
             p.Orientation = Orientation.Vertical;
             p.Margin = new Thickness(0, 5, 0, 10);
         });
-        spanel.Add<Label>(l =>
+        var label = spanel.Add<Label>(l =>
         {
             l.Margin = new Thickness(2, 0, 0, 5);
             l.Content = title;
@@ -169,12 +170,15 @@ public static class PowerAimUIExtensions
             multiKeyChanger.Margin = new Thickness(0, 5, 0, 5);
             cfg?.Invoke(multiKeyChanger);
         });
+        Info.SetTitle(res, label);
+        if (!string.IsNullOrEmpty(description))
+            res.WithInfo(description);
         if (!string.IsNullOrEmpty(description) && AppConfig.Current?.ToggleState?.ShowHelpTexts == true)
         {
             spanel.Add<TextBlock>(l =>
             {
                 l.Margin = new Thickness(2, 0, 2, 5);
-                l.Text = description;
+                l.Text = InfoText.Parse(description).Summary;
                 l.TextWrapping = TextWrapping.Wrap;
                 l.FontSize = 11;
                 l.Foreground = LookupBrush("FluentTextSecondary", ApplicationConstants.Foreground);

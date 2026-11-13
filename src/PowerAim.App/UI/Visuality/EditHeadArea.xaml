@@ -1,6 +1,7 @@
 <visuality:BaseDialog x:Class="PowerAim.UI.Visuality.EditHeadArea"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ext="clr-namespace:PowerAim.Extensions"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PowerAim.UI.Visuality"
@@ -36,7 +37,7 @@
                            Foreground="{DynamicResource FluentAccent}"
                            FontSize="14"
                            VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='EditHeadArea'}"
+                <TextBlock ext:Info.Key="HeadAreaInfo" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='EditHeadArea'}"
                            Margin="10,0,0,0"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource FluentTextPrimary}"

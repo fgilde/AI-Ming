@@ -82,23 +82,23 @@ namespace PowerAim.UI.UILibrary
             TimeSettings.AddSlider(Locale.AutoTriggerDelay, Locale.Seconds, 0.01, 0.1, 0.00, 5).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;
-                slider.ToolTip = Locale.AutoTriggerDelayTooltip;
+                slider.WithInfo(Locale.AutoTriggerDelayTooltip);
             }).BindTo(() => Trigger.Delay);
             TimeSettings.AddSlider(Locale.AutoTriggerBreakTime, Locale.Seconds, 0.01, 0.1, 0.0, 5).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;
                 if (AppConfig.Current?.ToggleState?.ShowHelpTexts == true)
-                    slider.ToolTip = Locale.AutoTriggerBreakTimeTooltip;
+                    slider.WithInfo(Locale.AutoTriggerBreakTimeTooltip);
             }).BindTo(() => Trigger.BreakTime);
             TimeSettings.AddSlider(Locale.AutoTriggerDwell, "ms", 5, 5, 0, 500, false, 0, false).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;
-                slider.ToolTip = Locale.AutoTriggerDwellTooltip;
+                slider.WithInfo(Locale.AutoTriggerDwellTooltip);
             }).BindTo(() => Trigger.DwellMs);
             TimeSettings.AddToggle(Locale.AutoTriggerHoldWhileTrue, t =>
             {
                 t.BorderBrush = t.Background = Brushes.Transparent;
-                t.ToolTip = Locale.AutoTriggerHoldWhileTrueTooltip;
+                t.WithInfo(Locale.AutoTriggerHoldWhileTrueTooltip);
             }).BindTo(() => Trigger.HoldWhileTrue);
 
             ModePanel.AddDropdown("", Trigger.ExecutionMode,
@@ -111,7 +111,7 @@ namespace PowerAim.UI.UILibrary
                         TriggerExecutionMode.Simultaneous => Locale.DescriptionTriggerSimultaneous,
                         _ => ""
                     };
-                }).AsSimple();
+                }).WithInfo(Locale.TriggerExecutionModeInfo).AsSimple();
 
             TriggerKeyOperator.AddDropdown("", Trigger.TriggerKeysOperator,
                 mode =>
@@ -227,12 +227,12 @@ namespace PowerAim.UI.UILibrary
             RulePanel.AddSlider(Locale.RuleShotLatency, Locale.Milliseconds, 5, 10, 0, 250).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;
-                slider.ToolTip = Locale.RuleShotLatencyTooltip;
+                slider.WithInfo(Locale.RuleShotLatencyTooltip);
             }).BindTo(() => Trigger.ShotLatencyMs);
             RulePanel.AddSlider(Locale.RuleAimSpread, Locale.Pixels, 0.5, 1, 0, 30).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;
-                slider.ToolTip = Locale.RuleAimSpreadTooltip;
+                slider.WithInfo(Locale.RuleAimSpreadTooltip);
             }).BindTo(() => Trigger.AimSpreadPx);
 
             // One handler at a time: a rebuild (or another trigger) replaces the previous subscription.

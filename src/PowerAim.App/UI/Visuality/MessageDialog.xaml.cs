@@ -44,24 +44,28 @@ public partial class MessageDialog : UserControl
     /// <param name="icon">Icon variant; affects color too.</param>
     /// <param name="owner">Parent window — when its content is a Grid, the dialog slides down from the top of that window.</param>
     /// <param name="defaultResult">Which button is the accent/default. Also returned when Esc is pressed (unless Cancel/No is present).</param>
+    /// <param name="body">Optional rich content shown below (or instead of) the message.</param>
     public static DialogResult Show(
         string message,
         string? title = null,
         DialogButtons buttons = DialogButtons.OK,
         DialogIcon icon = DialogIcon.Info,
         Window? owner = null,
-        DialogResult defaultResult = DialogResult.None)
+        DialogResult defaultResult = DialogResult.None,
+        UIElement? body = null)
     {
         if (!Application.Current.Dispatcher.CheckAccess())
         {
             return Application.Current.Dispatcher.Invoke(
-                () => Show(message, title, buttons, icon, owner, defaultResult));
+                () => Show(message, title, buttons, icon, owner, defaultResult, body));
         }
 
         owner ??= TryGetActiveWindow();
 
         var dialog = new MessageDialog();
         dialog.SetupContent(title, message, icon, buttons, defaultResult);
+        dialog.BodyHost.Content = body;
+        if (string.IsNullOrEmpty(message)) dialog.MessageText.Visibility = Visibility.Collapsed;
 
         if (owner is not null && owner.Content is Grid hostGrid && PresentationSource.FromVisual(owner) is not null)
         {

@@ -1,3 +1,4 @@
+using PowerAim.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -152,6 +153,7 @@ public partial class ControllerManageControl : UserControl
                     Tag = info,
                 };
                 srcBtn.SetResourceReference(StyleProperty, "FluentStandardButton");
+                srcBtn.WithInfo(Locale.ControllerUseForSyncInfo);
                 srcBtn.Click += (_, _) => { ControllerCatalog.SetSyncSource(info); Refresh(); };
                 actions.Children.Add(srcBtn);
             }
@@ -165,6 +167,7 @@ public partial class ControllerManageControl : UserControl
                     Tag = info,
                 };
                 hideBtn.SetResourceReference(StyleProperty, info.IsHidden ? "FluentAccentButton" : "FluentStandardButton");
+                hideBtn.WithInfo(Locale.ControllerHideFromGamesInfo);
                 hideBtn.Click += (_, _) => { ControllerCatalog.SetHidden(info, !info.IsHidden); Refresh(); };
                 actions.Children.Add(hideBtn);
             }

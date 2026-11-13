@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerAim.UI.UILibrary.GamepadTesterPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:PowerAim.Extensions"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ui="clr-namespace:PowerAim.UI.UILibrary"
@@ -95,7 +96,7 @@
                         Style="{StaticResource FluentStandardButton}"
                         Click="PopOut_Click"
                         Padding="10,6,12,6"
-                        ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='PopOutTooltip'}">
+                        ext:Info.Key="PopOutTooltip">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8A7;"
                                    FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets"

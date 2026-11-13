@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerAim.UI.UILibrary.GamepadDiagnosticsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:PowerAim.Extensions"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -36,7 +37,7 @@
                     Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ManageHiddenControllers'}"
                     Padding="12,4,12,4"
                     MinHeight="30"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ManageHiddenControllersTooltip'}"
+                    ext:Info.Key="ManageHiddenControllersTooltip"
                     Click="OpenHiddenControllers_Click" />
         </Grid>
 
@@ -76,12 +77,12 @@
             <Button Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ReconnectVirtualPad'}"
                     MinHeight="32" Padding="12,4,12,4"
                     Margin="0,0,8,4"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ReconnectVirtualPadTooltip'}"
+                    ext:Info.Key="ReconnectVirtualPadTooltip"
                     Click="ReconnectVirtual_Click" />
             <Button Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ResetHidHideCloak'}"
                     MinHeight="32" Padding="12,4,12,4"
                     Margin="0,0,8,4"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ResetHidHideCloakTooltip'}"
+                    ext:Info.Key="ResetHidHideCloakTooltip"
                     Click="ResetHidHide_Click" />
             <Button Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='RefreshNow'}"
                     MinHeight="32" Padding="12,4,12,4"
@@ -91,17 +92,17 @@
                     Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='LaunchHidHideUI'}"
                     MinHeight="32" Padding="12,4,12,4"
                     Margin="0,0,8,4"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='LaunchHidHideUITooltip'}"
+                    ext:Info.Key="LaunchHidHideUITooltip"
                     Click="LaunchHidHide_Click" />
             <Button Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OpenGamepadTester'}"
                     MinHeight="32" Padding="12,4,12,4"
                     Margin="0,0,8,4"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='OpenGamepadTesterTooltip'}"
+                    ext:Info.Key="OpenGamepadTesterTooltip"
                     Click="OpenGamepadTester_Click" />
             <Button Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='WindowsJoyCpl'}"
                     MinHeight="32" Padding="12,4,12,4"
                     Margin="0,0,8,4"
-                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='WindowsJoyCplTooltip'}"
+                    ext:Info.Key="WindowsJoyCplTooltip"
                     Click="OpenJoyCpl_Click" />
         </WrapPanel>
     </StackPanel>
