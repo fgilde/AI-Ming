@@ -81,17 +81,20 @@ public static class PowerAimUIExtensions
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var titleBlock = grid.Add<TextBlock>(t =>
+        // Built directly, not via Add<T>(cfg): that applies the configuration late, and the info glyph
+        // reads the title's margin and font when it attaches.
+        var titleBlock = new TextBlock
         {
-            t.Text = title;
-            t.Foreground = LookupBrush("FluentTextPrimary", Colors.White);
-            t.FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text");
-            t.FontSize = 13;
-            t.Margin = new Thickness(10, 0, 8, 0);
-            t.VerticalAlignment = VerticalAlignment.Center;
-            t.HorizontalAlignment = HorizontalAlignment.Left;
-            t.TextTrimming = TextTrimming.CharacterEllipsis;
-        });
+            Text = title,
+            Foreground = LookupBrush("FluentTextPrimary", Colors.White),
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text"),
+            FontSize = 13,
+            Margin = new Thickness(10, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        grid.Children.Add(titleBlock);
         Grid.SetColumn(titleBlock, 0);
 
         var panel = grid.Add<StackPanel>(p =>
