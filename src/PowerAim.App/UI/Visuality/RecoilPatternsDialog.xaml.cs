@@ -34,14 +34,6 @@ public partial class RecoilPatternsDialog
     {
         InitializeComponent();
         DataContext = this;
-        var settings = AppConfig.Current?.AntiRecoilSettings;
-        if (settings is not null)
-        {
-            EnablePlaybackBox.IsChecked = settings.UsePatternRecoil;
-            StrengthSlider.Value = settings.PatternStrength;
-            StrengthText.Text = settings.PatternStrength.ToString("0.00");
-        }
-
         RebuildList();
         UpdateDetailPanel();
         UpdatePreview();
@@ -383,21 +375,6 @@ public partial class RecoilPatternsDialog
         RebuildList();
         UpdateDetailPanel();
         UpdatePreview();
-    }
-
-    private void EnablePlayback_Toggle(object sender, RoutedEventArgs e)
-    {
-        var settings = AppConfig.Current?.AntiRecoilSettings;
-        if (settings is null) return;
-        settings.UsePatternRecoil = EnablePlaybackBox.IsChecked == true;
-    }
-
-    private void Strength_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
-    {
-        var settings = AppConfig.Current?.AntiRecoilSettings;
-        if (settings is null) return;
-        settings.PatternStrength = e.NewValue;
-        StrengthText.Text = e.NewValue.ToString("0.00");
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

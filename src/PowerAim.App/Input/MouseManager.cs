@@ -139,9 +139,10 @@ namespace PowerAim.Input
             ScrollMouseWheel(-WHEEL_DELTA); // Scroll down
         }
 
-        public static void LeftDown()
+        /// <param name="force">Send the down even if the button already counts as down (rapid fire re-presses a held button).</param>
+        public static void LeftDown(bool force = false)
         {
-            if (IsLeftDown)
+            if (!force && IsLeftDown)
                 return;
 
             switch (AppConfig.Current.DropdownState.MouseMovementMethod)

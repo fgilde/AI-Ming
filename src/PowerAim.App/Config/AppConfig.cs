@@ -153,6 +153,7 @@ public class AppConfig : BaseSettings
     public OcrSettings OcrSettings { get; set; } = new();
     public ReplaySettings ReplaySettings { get; set; } = new();
     public AutoPlayLearningSettings AutoPlayLearningSettings { get; set; } = new();
+    public RapidFireSettings RapidFireSettings { get; set; } = new();
     public LayoutConfiguration LayoutConfiguration { get; set; } = new();
 
     public ObservableCollection<ControllerMappingProfile> ControllerMappingProfiles

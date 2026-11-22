@@ -5,7 +5,7 @@ namespace PowerAim.AI.AutoPlay;
 /// <summary>
 ///     Picks the abilities (non-reflex profile actions) to use. Per-action models list every action they want
 ///     now in <see cref="AutoPlayIntent.Actions"/>; each is used once per intent, without cooldown. Otherwise
-///     one action per cooldown: the model's hint, then the learned habit, then a random free-form ability.
+///     one action per cooldown: the model's hint, then a random free-form ability.
 /// </summary>
 public sealed class AutoPlayTactics
 {
@@ -19,12 +19,6 @@ public sealed class AutoPlayTactics
     public static readonly TimeSpan MinRepeat = TimeSpan.FromMilliseconds(400);
 
     public AutoPlayTactics(Random? rng = null) => _rng = rng ?? new Random();
-
-    /// <summary>Learned preference ("jump", "reload", …) for the current state, or null.</summary>
-    public Func<string?>? LearnedPreference { get; set; }
-
-    /// <summary>Probability of following <see cref="LearnedPreference"/> when it has an answer.</summary>
-    public double LearnedBias { get; set; }
 
     /// <param name="ready">The reflex has room for an ability this frame.</param>
     /// <param name="isHeld">Whether an action is already down (never re-pressed).</param>
@@ -58,9 +52,6 @@ public sealed class AutoPlayTactics
             choice = pool.FirstOrDefault(a => !isHeld(a) && string.Equals(a.Name, intent.ActionHint, StringComparison.OrdinalIgnoreCase))
                   ?? pool.FirstOrDefault(a => !isHeld(a) && a.Name!.Contains(intent.ActionHint, StringComparison.OrdinalIgnoreCase));
         }
-
-        if (choice == null && LearnedPreference?.Invoke() is { Length: > 0 } preferred && _rng.NextDouble() < LearnedBias)
-            choice = map.Tactical.FirstOrDefault(a => !isHeld(a) && a.Name!.Contains(preferred, StringComparison.OrdinalIgnoreCase));
 
         if (choice == null)
         {

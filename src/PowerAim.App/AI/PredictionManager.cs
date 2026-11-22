@@ -127,8 +127,7 @@ internal class KalmanPrediction
             // 0 px/s → multiplier 0.4 (less lead than baseline)
             // 200 px/s → 1.0 (baseline)
             // 800+ px/s → up to 1.6 (more lead)
-            double mult = Math.Clamp(0.4 + speed / 250.0, 0.4, 1.6);
-            leadTime *= mult;
+            leadTime *= Math.Clamp(0.4 + speed / 250.0, 0.4, 1.6);
         }
 
         if (mouseSpeed > 0.0)

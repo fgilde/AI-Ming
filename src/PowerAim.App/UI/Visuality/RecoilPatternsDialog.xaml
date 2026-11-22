@@ -169,44 +169,6 @@
                             ClipToBounds="True" />
                 </Border>
 
-                <!-- Playback controls -->
-                <Border Grid.Row="2"
-                        Background="{DynamicResource FluentSurface2}"
-                        BorderBrush="{DynamicResource FluentStroke}"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="14">
-                    <StackPanel>
-                        <CheckBox ext:Info.Key="RecoilPatternLegacyInfo" x:Name="EnablePlaybackBox"
-                                  Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='UsePatternPlayback'}"
-                                  Foreground="{DynamicResource FluentTextPrimary}"
-                                  FontFamily="Segoe UI Variable Text" FontSize="13"
-                                  Margin="0,0,0,8"
-                                  Checked="EnablePlayback_Toggle"
-                                  Unchecked="EnablePlayback_Toggle" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="60" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock ext:Info.Key="RecoilPatternLegacyInfo" Grid.Column="0" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='PatternStrength'}"
-                                       Foreground="{DynamicResource FluentTextSecondary}"
-                                       FontFamily="Segoe UI Variable Text" FontSize="12"
-                                       VerticalAlignment="Center" />
-                            <Slider x:Name="StrengthSlider" Grid.Column="1"
-                                    Minimum="0" Maximum="2.0" TickFrequency="0.05"
-                                    IsSnapToTickEnabled="True"
-                                    ValueChanged="Strength_Changed" />
-                            <TextBlock Grid.Column="2" x:Name="StrengthText"
-                                       Foreground="{DynamicResource FluentTextPrimary}"
-                                       FontFamily="Segoe UI Variable Text" FontSize="12"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right"
-                                       Text="1.00" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
             </Grid>
         </Grid>
 

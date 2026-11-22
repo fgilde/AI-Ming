@@ -600,6 +600,9 @@
                                         <StackPanel x:Name="TriggerBot" />
                                     </Border>
                                     <Border Style="{StaticResource FluentCard}">
+                                        <StackPanel x:Name="RapidFire" />
+                                    </Border>
+                                    <Border Style="{StaticResource FluentCard}">
                                         <StackPanel x:Name="AntiRecoil" />
                                     </Border>
                                     <Border Style="{StaticResource FluentCard}">

@@ -16,6 +16,8 @@ public class ProcessFilterTests
     [InlineData("cod", "cod", true)]
     [InlineData("cod.exe", "cod", true)]
     [InlineData("cod|valorant", "valorant", true)]
+    [InlineData("cod, valorant; apex*", "valorant", true)]
+    [InlineData("cod, valorant; apex*", "apex_dx12", true)]
     [InlineData("cod", "notepad", false)]
     [InlineData("cod", "", false)]
     public void Enabled_filter_matches_the_focused_process(string pattern, string focused, bool expected)

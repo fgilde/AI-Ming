@@ -11,7 +11,7 @@ namespace PowerAim.Class;
 ///       <item><c>*cs2</c>         — suffix match</item>
 ///       <item><c>*cs2*</c>        — substring match</item>
 ///       <item><c>cs?</c>          — single-char wildcard</item>
-///       <item>multi-pattern via <c>|</c>: <c>cs2|valorant|apex*</c></item>
+///       <item>multi-pattern via <c>|</c>, <c>,</c> or <c>;</c>: <c>cs2|valorant|apex*</c></item>
 ///     </list>
 ///     </para>
 /// </summary>
@@ -40,7 +40,7 @@ public static class ProcessMatcher
         if (string.IsNullOrWhiteSpace(currentProcessName)) return false;
 
         var name = Normalize(currentProcessName);
-        var parts = pattern.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parts = pattern.Split(['|', ',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         foreach (var raw in parts)
         {
             if (MatchesSingle(Normalize(raw), name)) return true;

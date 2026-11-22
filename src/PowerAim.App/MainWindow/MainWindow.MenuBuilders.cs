@@ -38,6 +38,7 @@ public partial class MainWindow
         AimAssist.RemoveAll();
         PredictionConfig.RemoveAll();
         TriggerBot.RemoveAll();
+        RapidFire.RemoveAll();
         AntiRecoil.RemoveAll();
         FOVConfig.RemoveAll();
         ESPConfig.RemoveAll();
@@ -215,6 +216,18 @@ public partial class MainWindow
         TriggerBot.AddSeparator();
         TriggerBot.Visibility = GetVisibilityFor(nameof(TriggerBot));
 
+        RapidFire.AddTitle(Locale.RapidFire, true);
+        RapidFire.AddToggleWithKeyBind(Locale.RapidFire, nameof(Locale.RapidFire), BindingManager).WithInfo(Locale.RapidFireInfo)
+            .BindTo(() => AppConfig.Current.ToggleState.RapidFire).BindActiveStateColor(RapidFire);
+        RapidFire.AddMultiKeyChanger(Locale.RapidFireKeys, Locale.RapidFireKeysInfo).BindTo(() => AppConfig.Current.RapidFireSettings.Keys);
+        RapidFire.AddSlider(Locale.RapidFireRate, Locale.RapidFireRateUnit, 1, 1, 1, 25).WithInfo(Locale.RapidFireRateInfo)
+            .BindTo(() => AppConfig.Current.RapidFireSettings.ShotsPerSecond);
+        RapidFire.AddDropdown(Locale.RapidFireMode, AppConfig.Current.RapidFireSettings.Mode, Enum.GetValues<RapidFireMode>(),
+            v => AppConfig.Current.RapidFireSettings.Mode = v,
+            toStringFn: m => m == RapidFireMode.Hold ? Locale.RapidFireModeHold : Locale.RapidFireModeToggle).WithInfo(Locale.RapidFireModeInfo);
+        RapidFire.AddSeparator();
+        RapidFire.Visibility = GetVisibilityFor(nameof(RapidFire));
+
         #endregion Trigger Bot
 
         #region Anti Recoil
@@ -296,6 +309,7 @@ public partial class MainWindow
                 t => t.WithInfo(Locale.ShowPredictedAimTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.ShowPredictedAim);
         var sizeToggle = ESPConfig.AddToggleWithKeyBind(Locale.ShowSizes, nameof(Locale.ShowSizes), BindingManager).WithInfo(Locale.ShowSizesInfo).BindTo(() => AppConfig.Current.ToggleState.ShowSizes);
+        sizeToggle.SetEnabled(AppConfig.Current.DropdownState.OverlayDrawingMethod != OverlayDrawingMethod.WpfWindowCanvas);
 
         NoticeBar w1 = null;
         NoticeBar w2 = null;
@@ -793,9 +807,6 @@ public partial class MainWindow
         _statsTimer.Start();
 
         StatsCard.AddButton(Locale.ResetStats).Reader.Click += (_, _) => PowerAim.Class.SessionStats.Instance.Reset();
-        StatsCard.AddToggle(Locale.AdaptiveKalmanLead)
-            .InitWith(t => t.WithInfo(Locale.AdaptiveKalmanLeadTooltip))
-            .Checked = PowerAim.AI.PredictionSettings.AdaptiveKalmanLead;
         StatsCard.AddSeparator();
 
         // ===== HUD OCR =====
@@ -858,11 +869,6 @@ public partial class MainWindow
         LearningCard.AddToggle(Locale.RecordPlaystyle)
             .InitWith(t => t.WithInfo(Locale.RecordPlaystyleTooltip))
             .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.Recording);
-        LearningCard.AddToggle(Locale.ApplyLearnedBias)
-            .InitWith(t => t.WithInfo(Locale.ApplyLearnedBiasTooltip))
-            .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.ApplyModel);
-        LearningCard.AddSlider(Locale.BiasStrength, "", 0.01, 0.01, 0, 1).WithInfo(Locale.BiasStrengthInfo)
-            .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.BiasStrength);
         LearningCard.AddSlider(Locale.SampleInterval, Locale.MillisecondsShort, 50, 50, 50, 1000, true).WithInfo(Locale.SampleIntervalInfo)
             .BindTo(() => AppConfig.Current.AutoPlayLearningSettings.SampleIntervalMs);
 

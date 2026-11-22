@@ -53,6 +53,7 @@ namespace PowerAim.UI.UILibrary
                 if (ev.PropertyName is nameof(AimProfile.SmartAim)
                     or nameof(AimProfile.UseTargetTracking)
                     or nameof(AimProfile.SmoothingMode)
+                    or nameof(AimProfile.AimEngine)
                     or nameof(AimProfile.DynamicOffset)
                     or nameof(AimProfile.PoseTarget))
                 {
@@ -211,14 +212,17 @@ namespace PowerAim.UI.UILibrary
 
             // Sensitivity: fine-grained for high-DPI mice (issue #10) — 0.001 steps, no snap, 4 decimals.
             // Applies in both modes (different formula), so it's always shown.
-            TunePanel.AddSlider(Locale.MouseSensitivity, Locale.Sensitivity, 0.001, 0.001, 0.0001, 1, false, 4, false).WithInfo(Locale.MouseSensitivityInfo)
-                .BindTo(() => Profile!.Sensitivity);
+            // The model-based engine plans the move itself: sensitivity, speed and deadzone don't reach it.
+            bool v2 = Profile!.SmartAim && Profile.AimEngine == PowerAim.AI.Aiming.AimEngine.V2;
+            Dim(TunePanel.AddSlider(Locale.MouseSensitivity, Locale.Sensitivity, 0.001, 0.001, 0.0001, 1, false, 4, false).WithInfo(Locale.MouseSensitivityInfo)
+                .BindTo(() => Profile!.Sensitivity), v2);
 
             // Extra gain past "full correction per frame" for setups where even max sensitivity is too
             // slow (high-DPI mouse + low in-game sensitivity — issue #10). 1 = off. Smart-path only.
             var speedSlider = TunePanel.AddSlider(Locale.AimSpeedMultiplier, "×", 0.5, 0.1, 1, 10, false, 1, false);
             speedSlider.WithInfo(Locale.AimSpeedMultiplierHint);
             speedSlider.BindTo(() => Profile!.AimSpeedMultiplier);
+            Dim(speedSlider, v2 || !Profile.SmartAim);
 
             // Measure how far the game's view moves per unit of mouse input and apply a matching
             // sensitivity to THIS profile (re-added on request — the closed loop converges without it,
@@ -236,9 +240,9 @@ namespace PowerAim.UI.UILibrary
             // hysteresis). Velocity lead is intentionally absent (broken in this closed loop).
             if (Profile!.SmartAim)
             {
-                TunePanel.AddSlider(Locale.AimDeadzone, Locale.Pixels, 1, 1, 0, 20)
+                Dim(TunePanel.AddSlider(Locale.AimDeadzone, Locale.Pixels, 1, 1, 0, 20)
                     .InitWith(s => s.WithInfo(Locale.AimDeadzoneTooltip))
-                    .BindTo(() => Profile!.DeadzonePx);
+                    .BindTo(() => Profile!.DeadzonePx), v2);
 
                 _buildingTunePanel = true;
                 TunePanel.AddDropdown(Locale.AimEngineLabel, Profile!.AimEngine,
@@ -254,8 +258,9 @@ namespace PowerAim.UI.UILibrary
                 _buildingTunePanel = true;
                 // Movement path (Lerp = snappy/robotic direct aim)
                 _buildingTunePanel = true;
-                TunePanel.AddDropdown(Locale.MovementPath, Profile!.MovementPathType,
-                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; }).WithInfo(Locale.MovementPathInfo);
+                // Only the legacy mouse path shapes its move with this.
+                Dim(TunePanel.AddDropdown(Locale.MovementPath, Profile!.MovementPathType,
+                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; }).WithInfo(Locale.MovementPathInfo), true);
 
                 TunePanel.AddDropdown(Locale.AimSmoothing, Profile!.SmoothingMode,
                         new[] { AimSmoothingMode.None, AimSmoothingMode.Ema, AimSmoothingMode.OneEuro, AimSmoothingMode.Pid },
@@ -315,8 +320,9 @@ namespace PowerAim.UI.UILibrary
                 TunePanel.AddToggle(Locale.Predictions).WithInfo(Locale.PredictionsInfo).BindTo(() => Profile!.Predictions);
                 _buildingTunePanel = true;
                 _buildingTunePanel = true;
-                TunePanel.AddDropdown(Locale.MovementPath, Profile!.MovementPathType,
-                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; }).WithInfo(Locale.MovementPathInfo);
+                Dim(TunePanel.AddDropdown(Locale.MovementPath, Profile!.MovementPathType,
+                    v => { if (!_buildingTunePanel) Profile!.MovementPathType = v; }).WithInfo(Locale.MovementPathInfo),
+                    AppConfig.Current?.DropdownState?.MouseMovementMethod == MouseMovementMethod.Gamepad);
                 TunePanel.AddDropdown(Locale.PredictionMethod, Profile!.PredictionMethod,
                     v => { if (!_buildingTunePanel) Profile!.PredictionMethod = v; }).WithInfo(Locale.PredictionMethodInfo);
             }
@@ -371,6 +377,14 @@ namespace PowerAim.UI.UILibrary
             {
                 _buildingTunePanel = false;
             }
+        }
+
+        /// <summary>Greys a setting out while the current mode ignores it; its explanation stays reachable.</summary>
+        private static void Dim(FrameworkElement control, bool ignored)
+        {
+            if (!ignored) return;
+            control.IsEnabled = false;
+            control.Opacity = 0.4;
         }
 
         private static string SmoothingLabel(AimSmoothingMode mode) => mode switch

@@ -53,10 +53,10 @@ public class AutoPlayGameAction : BaseAction
 
     public AutoPlayGameAction()
     {
-        _reflex = new AutoPlayReflex(_rng) { LearnedDirection = LearnedDirection };
+        _reflex = new AutoPlayReflex(_rng);
         _reflex.Event += AddLogEntry;
         _actuator = new AutoPlayActuator(rng: _rng);
-        _tactics = new AutoPlayTactics(_rng) { LearnedPreference = () => LearnedPreferred(_reflex.StateLabel(true)) };
+        _tactics = new AutoPlayTactics(_rng);
         _strategist = new AutoPlayStrategist(GetActiveProfile, BuildRequest);
         _strategist.IntentChanged += label => AddLogEntry("Intent", label);
         _shownStrategist = _strategist;
@@ -119,8 +119,6 @@ public class AutoPlayGameAction : BaseAction
         _actuator.Apply(cmd, map, profile, now);
         _moving = cmd.Hold.Overlaps(MoveRoles);
 
-        _tactics.LearnedBias = AppConfig.Current.AutoPlayLearningSettings?.ApplyModel == true
-            ? Math.Clamp(AppConfig.Current.AutoPlayLearningSettings.BiasStrength, 0, 1) : 0;
         foreach (var action in _tactics.Next(_reflex.Effective(intent, now), map, cmd.WantsTactical, cmd.InCombat, _actuator.IsHeld, now))
         {
             _actuator.Tap(action, now);
@@ -171,27 +169,6 @@ public class AutoPlayGameAction : BaseAction
             return area.Width < 8 || area.Height < 8 ? null : capture!.Capture(area);
         }
         catch { return null; }
-    }
-
-    // ============================================================================ LEARNING TABLE ====
-
-    /// <summary>The legacy learning table's habit for <paramref name="state"/>, when "apply model" is on.</summary>
-    private static string? LearnedPreferred(string state)
-        => AppConfig.Current?.AutoPlayLearningSettings?.ApplyModel == true ? AutoPlayLearningModel.Instance.Preferred(state) : null;
-
-    private string? LearnedDirection(string state)
-    {
-        var settings = AppConfig.Current?.AutoPlayLearningSettings;
-        if (settings == null || !settings.ApplyModel) return null;
-        if (_rng.NextDouble() >= Math.Clamp(settings.BiasStrength, 0, 1)) return null;
-        return AutoPlayLearningModel.Instance.Preferred(state) switch
-        {
-            "move_forward" or "jump" => "forward",
-            "move_backward" => "back",
-            "move_left" => "left",
-            "move_right" => "right",
-            _ => null,
-        };
     }
 
     // ============================================================================ PROFILE ====

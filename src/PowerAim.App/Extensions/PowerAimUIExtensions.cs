@@ -160,14 +160,16 @@ public static class PowerAimUIExtensions
             p.Orientation = Orientation.Vertical;
             p.Margin = new Thickness(0, 5, 0, 10);
         });
-        var label = spanel.Add<Label>(l =>
+        // Built directly (see AddToggleWithKeyBind): the info glyph reads margin and font when it attaches.
+        var label = new Label
         {
-            l.Margin = new Thickness(2, 0, 0, 5);
-            l.Content = title;
-            l.FontSize = 13;
-            l.Padding = new Thickness(0);
-            l.Foreground = LookupBrush("FluentTextPrimary", Colors.White);
-        });
+            Margin = new Thickness(2, 0, 0, 5),
+            Content = title,
+            FontSize = 13,
+            Padding = new Thickness(0),
+            Foreground = LookupBrush("FluentTextPrimary", Colors.White),
+        };
+        spanel.Children.Add(label);
         var res = spanel.Add(new MultiKeyChanger(), multiKeyChanger =>
         {
             multiKeyChanger.Margin = new Thickness(0, 5, 0, 5);

@@ -141,6 +141,12 @@ public class ToggleState : BaseSettings
         set => SetField(ref field, value);
     } = true;
 
+    public bool RapidFire
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     /// <summary>
     ///     When true, the aim/move pipeline drives the virtual Xbox controller's right-stick
     ///     instead of synthesising mouse motion. Only effective when <see cref="PowerAim.Input.GamepadManager.CanSend"/>

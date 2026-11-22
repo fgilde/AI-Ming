@@ -14,22 +14,6 @@ public class AutoPlayLearningSettings : BaseSettings
         set => SetField(ref field, value);
     }
 
-    /// <summary>When true, AutoPlay's action selector biases toward the recorded user preference.</summary>
-    public bool ApplyModel
-    {
-        get;
-        set => SetField(ref field, value);
-    }
-
-    /// <summary>
-    ///     Weight blended into the AutoPlay selector. 0 = ignore the model, 1 = let it dominate.
-    /// </summary>
-    public double BiasStrength
-    {
-        get;
-        set => SetField(ref field, Math.Clamp(value, 0.0, 1.0));
-    } = 0.5;
-
     /// <summary>
     ///     Where the model is persisted. Empty = default
     ///     (<c>%LocalAppData%/PowerAim/autoplay_model.json</c>).

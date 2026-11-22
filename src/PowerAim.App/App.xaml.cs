@@ -52,6 +52,7 @@ public partial class App : System.Windows.Application
         // loop or the mapping engine first ask for the focused process from their own threads.
         _ = PowerAim.Class.WindowFocusWatcher.Instance;
         PowerAim.Input.Mapping.MappingEngine.Instance.Start();
+        PowerAim.Input.RapidFireService.Instance.Start(); // idle until Rapid Fire is switched on
         // Application debug log: feature flips, model switches, exceptions.
         AppDebugLog.InstallHooks();
         // Balanced / power-saver plans clock the hardware down between frames — a common cause of low FPS.
@@ -73,6 +74,7 @@ public partial class App : System.Windows.Application
             try { PowerAim.AI.AutoPlay.DemonstrationStore.Instance.Save(PowerAim.AI.AutoPlay.DemonstrationStore.DefaultPath); }
             catch { /* best effort on shutdown */ }
         }
+        try { PowerAim.Input.RapidFireService.Instance.Stop(); } catch { }
         try { PowerAim.Input.InputSender.Shutdown(); } catch { }
         try { OcrService.Instance.Stop(); } catch { }
         try { PowerAim.Input.Mapping.MappingEngine.Instance.Dispose(); } catch { }

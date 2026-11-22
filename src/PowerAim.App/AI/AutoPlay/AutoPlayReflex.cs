@@ -85,18 +85,10 @@ public sealed class AutoPlayReflex
 
     public AutoPlayReflex(Random? rng = null) => _rng = rng ?? new Random();
 
-    /// <summary>Learned explore direction for a state label, or null (see <see cref="StateLabel"/>).</summary>
-    public Func<string, string?>? LearnedDirection { get; set; }
-
     /// <summary>Notable events ("Combat", "OCR", "Stuck"), for the activity log.</summary>
     public event Action<string, string>? Event;
 
     public DateTime LastSeenEnemy => _lastSeenEnemy;
-
-    /// <summary>Coarse state label for the learning model.</summary>
-    public string StateLabel(bool inCombat) => inCombat
-        ? (_burstOn ? "combat_burst" : "combat_aim")
-        : (_ticksWithoutEnemy < 30 ? "explore_recent" : "explore_idle");
 
     /// <summary>The intent after low-health overrides: a retreat window beats the model's choice.</summary>
     public AutoPlayIntent Effective(AutoPlayIntent intent, DateTime now)
@@ -242,9 +234,6 @@ public sealed class AutoPlayReflex
                 _ => "forward",
             };
         }
-
-        var learned = LearnedDirection?.Invoke(StateLabel(false));
-        if (learned != null) return learned;
 
         string[] patterns = ["forward", "forward", "forward", "forward", "forward_left", "forward_right", "left", "right"];
         return patterns[_rng.Next(patterns.Length)];
