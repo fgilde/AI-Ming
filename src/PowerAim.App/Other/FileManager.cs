@@ -428,6 +428,12 @@ namespace PowerAim.Other
             // watchers. Disposing the watcher detaches its handlers, so no manual unsubscribe needed.
             InQuittingState = true;
 
+            // The list boxes outlive this instance (CreateUI builds a new FileManager on every config load).
+            // Still subscribed, the old one took the new one's "re-highlight the previous model" for a user
+            // click and loaded that model — overwriting the model the just-loaded config names.
+            ModelListBox.SelectionChanged -= ModelListBox_SelectionChanged;
+            ConfigListBox.SelectionChanged -= ConfigListBox_SelectionChanged;
+
             foreach (var watcher in new[] { ConfigFileWatcher, ModelFileWatcher })
             {
                 if (watcher is null) continue;
