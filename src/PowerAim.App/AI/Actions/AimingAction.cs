@@ -233,6 +233,9 @@ public class AimingAction : BaseAction
             var track = _selector.Select(tracks!, center, center, ai.SwitchMarginPct, ai.SwitchFrames, stickyModelPx,
                 rule == null ? null : t => rule.Score(new TargetScope(RuleTarget.From(t), ctx!)));
             if (track == null) { SetStatus(predictions.Length > 0 ? AimStatus.NoTarget : AimStatus.NoDetections); Disengage(); return; }
+            // Not seen this frame: its box is where it WAS. Pulling toward that overshoots, so wait for it to
+            // reappear; the tracker drops it by itself when it stays away.
+            if (track.MissedFrames > 0) { SetStatus(AimStatus.NoTarget); return; }
             // RAW detection — never a velocity-extrapolated box: in this closed loop the track's velocity
             // includes our own view movement (no ego-motion compensation), so a lead would overshoot.
             box = track.LastDetectionBox;
@@ -247,8 +250,8 @@ public class AimingAction : BaseAction
             if (target == null)
             {
                 SetStatus(predictions.Length > 0 ? AimStatus.NoTarget : AimStatus.NoDetections);
-                // A detection dropping out for a frame or two must not forget the target: the next frame
-                // would re-pick whoever is nearest the crosshair, and the aim jumps to someone else.
+                // The held target was not seen this frame (see SelectNearestSticky): wait instead of
+                // forgetting it, or the next frame re-picks whoever is nearest and the aim jumps.
                 if (_hasLastTarget && _clock.Elapsed.TotalMilliseconds - _lastSeenMs < LostGraceMs) return;
                 Disengage();
                 return;
@@ -382,11 +385,27 @@ public class AimingAction : BaseAction
 
         var (best, bestSq) = Nearest(predictions, _lastTargetX, _lastTargetY);
 
-        // If we were sticking but the closest detection is no longer near the old target, the enemy is
-        // gone/occluded — re-acquire instead of chasing a ghost.
-        if (Math.Sqrt(bestSq) > stickRadius)
+        // Nothing where the held target was: it dropped out of this frame, and whatever else is in view is
+        // someone else. Hold for the grace time (a dropped detection comes back within a frame or two);
+        // only after that is the enemy really gone, and we re-acquire.
+        if (Math.Sqrt(bestSq) > HoldGate(_lastAimBox, centerX, centerY, stickRadius))
+        {
+            if (_clock.Elapsed.TotalMilliseconds - _lastSeenMs < LostGraceMs) return null;
             best = rule != null ? BestByRule(rule, predictions) : Nearest(predictions, centerX, centerY).Best;
+        }
         return best;
+    }
+
+    /// <summary>
+    ///     How far (model px) a detection may be from the held target's last position and still be that
+    ///     target: about its own size, plus room for the view turning toward it (a target far from the
+    ///     crosshair moves further per frame), never more than the configured sticky radius.
+    /// </summary>
+    internal static double HoldGate(RectangleF lastBox, double centerX, double centerY, double stickRadius)
+    {
+        double diagonal = Math.Sqrt(lastBox.Width * lastBox.Width + lastBox.Height * lastBox.Height);
+        double dx = lastBox.X + lastBox.Width / 2.0 - centerX, dy = lastBox.Y + lastBox.Height / 2.0 - centerY;
+        return Math.Min(stickRadius, Math.Max(40.0, diagonal) + 0.5 * Math.Sqrt(dx * dx + dy * dy));
     }
 
     /// <summary>The effective aim profile's target rule ("which enemy first"), when set and valid.</summary>
