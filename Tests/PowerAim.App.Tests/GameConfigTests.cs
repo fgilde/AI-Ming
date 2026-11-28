@@ -160,6 +160,7 @@ public class GameConfigTests
 
     [Theory]
     [InlineData("Modern Warfare 4 (10K) by PowerAim.onnx", "Call of Duty: Modern Warfare 4")]
+    [InlineData("Modern Warfare 4 V2 (15.4K) by PowerAim.onnx", "Call of Duty: Modern Warfare 4")]
     [InlineData("Warzone_V3_Ruje.onnx", "Call of Duty: Warzone")]
     [InlineData("COD_Nametag_2d136c0a.onnx", "Call of Duty")]
     [InlineData("FortBlox by .Saturn.onnx", "Roblox")]

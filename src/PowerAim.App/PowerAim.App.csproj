@@ -32,7 +32,7 @@
     </Product>
     <Title>
     </Title>
-    <AssemblyName>PixelHunter</AssemblyName>
+    <AssemblyName>AimForge</AssemblyName>
     <Version>3.0.0.1</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SignAssembly>False</SignAssembly>

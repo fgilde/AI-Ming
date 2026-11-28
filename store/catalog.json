@@ -7,12 +7,12 @@
         "MW4"
       ],
       "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4435490/0c492be3204835d71e8b454b6eb1817f8ff68c0d/header.jpg",
-      "model": "Modern Warfare 4 (10K) by PowerAim.onnx",
-      "confidence": 45,
+      "model": "Modern Warfare 4 V2 (15.4K) by PowerAim.onnx",
+      "confidence": 40,
       "config": "Call of Duty Modern Warfare 4.cfg",
       "about": {
-        "en": "Trained by PowerAim on about 10,000 images. One class: enemy.",
-        "de": "Von PowerAim mit rund 10,000 Bildern trainiert. Eine Klasse: Gegner."
+        "en": "Trained by PowerAim. V2 (15,400 images) boxes the whole body and also knows the default red name tags; one class: enemy. The older 10K model is the better pick if you play with magenta tags and want a lock on enemies that only show their marker.",
+        "de": "Von PowerAim trainiert. V2 (15.400 Bilder) rahmt den ganzen Körper ein und kennt auch die roten Standard-Namensschilder; eine Klasse: Gegner. Das ältere 10K-Modell passt besser, wenn du mit magentafarbenen Schildern spielst und auch Gegner erfassen willst, von denen nur die Markierung zu sehen ist."
       },
       "configExtras": {
         "en": "Auto ping: marks the enemy you look at (middle mouse button / D-pad up).",
