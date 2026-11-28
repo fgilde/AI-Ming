@@ -173,6 +173,8 @@ public partial class MainWindow
     private static void FilterDownloadPanel(Panel? panel, string searchText)
     {
         if (panel is null) return;
+        foreach (var group in panel.Children.OfType<StoreGameGroup>())
+            group.Filter(searchText);
         foreach (var item in panel.Children.OfType<ADownloadGateway>())
         {
             var match = string.IsNullOrEmpty(searchText) || (item.Title.Content?.ToString()?.ToLower().Contains(searchText) ?? false);

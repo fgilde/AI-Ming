@@ -43,17 +43,7 @@ public partial class MainWindow
             Command = new ActionCommand(() =>
             {
                 downloadableMenu.IsEnabled = false;
-                ADownloadGateway.DownloadAsync(s, "models").ContinueWith(task =>
-                {
-                    if (task.Result)
-                    {
-                        Dispatcher.Invoke(() =>
-                        {
-                            LoadModel(s);
-                            FillMenus();
-                        });
-                    }
-                });
+                _ = DownloadFromMenu(s);
             })
         }));
 
@@ -62,6 +52,15 @@ public partial class MainWindow
             item => LoadConfig(Path.Combine(Path.GetDirectoryName(AppConfig.DefaultConfigPath), item.Header?.ToString())),
             (i, item) => i <= 9 ? KeyGestureConvertHelper.CreateFromString($"Ctrl + {i}") : null)
         );
+    }
+
+    private async Task DownloadFromMenu(string model)
+    {
+        bool ok = false;
+        try { ok = await DownloadStoreModelAsync(model); }
+        catch (Exception ex) { new NoticeBar(string.Format(Locale.ErrorFormat, ex.Message), 5000).Show(); }
+        if (ok) LoadModel(model);
+        FillMenus();
     }
 
     private void UpdateModelText()

@@ -52,17 +52,21 @@ public partial class MessageDialog : UserControl
         DialogIcon icon = DialogIcon.Info,
         Window? owner = null,
         DialogResult defaultResult = DialogResult.None,
-        UIElement? body = null)
+        UIElement? body = null,
+        string? yesText = null,
+        string? noText = null)
     {
         if (!Application.Current.Dispatcher.CheckAccess())
         {
             return Application.Current.Dispatcher.Invoke(
-                () => Show(message, title, buttons, icon, owner, defaultResult, body));
+                () => Show(message, title, buttons, icon, owner, defaultResult, body, yesText, noText));
         }
 
         owner ??= TryGetActiveWindow();
 
         var dialog = new MessageDialog();
+        dialog._yesText = yesText;
+        dialog._noText = noText;
         dialog.SetupContent(title, message, icon, buttons, defaultResult);
         dialog.BodyHost.Content = body;
         if (string.IsNullOrEmpty(message)) dialog.MessageText.Visibility = Visibility.Collapsed;
@@ -148,6 +152,9 @@ public partial class MessageDialog : UserControl
         }
     }
 
+    // Optional labels that say what the button does ("Download") instead of OK / Yes and No.
+    private string? _yesText, _noText;
+
     private void BuildButtons(DialogButtons buttons, DialogResult defaultResult)
     {
         ButtonsPanel.Children.Clear();
@@ -158,16 +165,16 @@ public partial class MessageDialog : UserControl
                 break;
             case DialogButtons.OKCancel:
                 AddButton(Locale.Cancel, DialogResult.Cancel, accent: defaultResult == DialogResult.Cancel);
-                AddButton(Locale.Ok, DialogResult.OK, accent: defaultResult != DialogResult.Cancel);
+                AddButton(_yesText ?? Locale.Ok, DialogResult.OK, accent: defaultResult != DialogResult.Cancel);
                 break;
             case DialogButtons.YesNo:
-                AddButton(Locale.No, DialogResult.No, accent: defaultResult == DialogResult.No);
-                AddButton(Locale.Yes, DialogResult.Yes, accent: defaultResult != DialogResult.No);
+                AddButton(_noText ?? Locale.No, DialogResult.No, accent: defaultResult == DialogResult.No);
+                AddButton(_yesText ?? Locale.Yes, DialogResult.Yes, accent: defaultResult != DialogResult.No);
                 break;
             case DialogButtons.YesNoCancel:
                 AddButton(Locale.Cancel, DialogResult.Cancel, accent: defaultResult == DialogResult.Cancel);
-                AddButton(Locale.No, DialogResult.No, accent: defaultResult == DialogResult.No);
-                AddButton(Locale.Yes, DialogResult.Yes,
+                AddButton(_noText ?? Locale.No, DialogResult.No, accent: defaultResult == DialogResult.No);
+                AddButton(_yesText ?? Locale.Yes, DialogResult.Yes,
                     accent: defaultResult is DialogResult.Yes or DialogResult.None);
                 break;
         }

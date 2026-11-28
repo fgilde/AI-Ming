@@ -17,37 +17,56 @@
                 CornerRadius="5"
                 Margin="0,0,5,5">
             <Grid>
-                <Label x:Name="Title"
-                       Foreground="White"
-                       Content="Refresh"
-                       FontFamily="Segoe UI Variable Text"
-                       VerticalContentAlignment="Center"
-                       Padding="10,0,0,0"
-                       FontSize="13"
-                       Margin="0,0,60,0" />
+                <!-- The row is a button: it opens the details, also by keyboard. -->
+                <Button x:Name="TitleButton"
+                        Margin="0,0,44,0"
+                        Padding="0"
+                        Cursor="Hand"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch">
+                    <Grid>
+                        <TextBlock x:Name="Star"
+                                   Visibility="Collapsed"
+                                   Text="&#xE735;"
+                                   FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource FluentAccent}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0" />
+                        <Label x:Name="Title"
+                               Foreground="{DynamicResource FluentTextPrimary}"
+                               Content="Refresh"
+                               FontFamily="Segoe UI Variable Text"
+                               VerticalContentAlignment="Center"
+                               Padding="10,0,0,0"
+                               FontSize="13" />
+                    </Grid>
+                </Button>
                 <Button x:Name="DownloadButton"
                         Content="&#xE896;"
                         HorizontalAlignment="Right"
-                        Height="20"
+                        Height="24"
                         Margin="0,0,10,0"
                         VerticalAlignment="Center"
-                        Width="20"
+                        Width="24"
                         Padding="0,0,0,0"
                         FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets"
                         BorderThickness="0,0,0,0"
                         BorderBrush="{x:Null}"
                         Background="{StaticResource ButtonBackground}"
-                        FontSize="10"
+                        FontSize="11"
                         Foreground="White" />
                 <xrpb:RadialProgressBar x:Name="DownloadProgress"
+                                        Visibility="Collapsed"
                                         Value="0"
-                                        Foreground="White"
-                                        ArcWidth="2"
+                                        Maximum="100"
+                                        Foreground="{DynamicResource FluentAccent}"
+                                        ArcWidth="3"
                                         VerticalAlignment="Center"
-                                        HorizontalAlignment="Left"
-                                        Width="30"
-                                        Height="30"
-                                        Margin="468,0,0,0" />
+                                        HorizontalAlignment="Right"
+                                        Width="24"
+                                        Height="24"
+                                        Margin="0,0,10,0" />
             </Grid>
         </Border>
     </Grid>

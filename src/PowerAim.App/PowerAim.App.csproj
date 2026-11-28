@@ -78,6 +78,7 @@
   <ItemGroup>
     <!-- Name read by App.ReadEmbeddedResource ("PowerAim." + name), independent of the project name. -->
     <EmbeddedResource Include="KnownIssues.md" LogicalName="PowerAim.KnownIssues.md" />
+    <EmbeddedResource Include="..\..\store\catalog.json" LogicalName="PowerAim.StoreCatalog.json" Link="Resources\store-catalog.json" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\.editorconfig" Link=".editorconfig" />

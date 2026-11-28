@@ -37,12 +37,22 @@ namespace PowerAim.UI.Visuality
         {
             InitializeComponent();
             DataContext = this;
+            // The model in use is the obvious recommendation; clear the box to save none.
+            var model = AppConfig.Current?.LastLoadedModel;
+            if (!string.IsNullOrEmpty(model) && model != "N/A")
+                RecommendedModelNameTextBox.Text = Path.GetFileNameWithoutExtension(model);
         }
 
         private void WriteJSON()
         {
             var path = $"{Constants.ConfigBasePath}\\{ConfigNameTextbox.Text}.cfg";
+            // Only the saved copy carries the recommendation; the config that stays loaded keeps its own.
+            var sliders = AppConfig.Current.SliderSettings;
+            var before = sliders.SuggestedModel;
+            var recommended = RecommendedModelNameTextBox.Text.Trim();
+            sliders.SuggestedModel = recommended.Length == 0 ? "" : recommended + ".onnx";
             AppConfig.Current.Save(path);
+            sliders.SuggestedModel = before;
             new NoticeBar("Config has been saved to bin/configs.", 4000).Show();
             Close();
             MainWindow.Instance?.LoadConfig(path);

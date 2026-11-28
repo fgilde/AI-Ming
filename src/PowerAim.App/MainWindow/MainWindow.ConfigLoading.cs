@@ -21,7 +21,8 @@ public partial class MainWindow
     // guard so ConfigLoaded → CreateUI cannot nest another LoadConfig mid-rebuild.
     private bool _configLoadInProgress;
 
-    internal void LoadConfig(string path = AppConfig.DefaultConfigPath)
+    /// <param name="model">Run this model with the config instead of the one the config names.</param>
+    internal void LoadConfig(string path = AppConfig.DefaultConfigPath, string? model = null)
     {
         if (path == AppConfig.Current.Path)
             return;
@@ -36,19 +37,11 @@ public partial class MainWindow
             Config = AppConfig.Load(path);
             OnPropertyChanged(nameof(Config));
 
-            if (!string.IsNullOrEmpty(AppConfig.Current.SuggestedModelName) && AppConfig.Current.SuggestedModelName != "N/A")
-                MessageDialog.Show(
-                    $"{Locale.ModelSuggestionText}:\n" + AppConfig.Current.SuggestedModelName,
-                    Locale.SuggestedModel,
-                    MessageDialog.DialogButtons.OK,
-                    MessageDialog.DialogIcon.Info,
-                    owner: this);
-
             // Model reload after UI is stable — same outcome as original LoadModel() call,
             // but deferred one dispatcher tick so CreateUI (from ConfigLoaded) finishes first.
-            Dispatcher.BeginInvoke(new Action(() =>
+            Dispatcher.BeginInvoke(new Action(async () =>
             {
-                try { LoadModel(); }
+                try { LoadModel(model ?? await ConfigModelAsync()); }
                 catch (Exception ex)
                 {
                     new NoticeBar(string.Format(Locale.ErrorFormat, ex.Message), 5000).Show();

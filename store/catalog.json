@@ -1,0 +1,433 @@
+{
+  "games": [
+    {
+      "name": "Call of Duty: Modern Warfare 4",
+      "match": [
+        "Modern Warfare 4",
+        "MW4"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4435490/0c492be3204835d71e8b454b6eb1817f8ff68c0d/header.jpg",
+      "model": "Modern Warfare 4 (10K) by PowerAim.onnx",
+      "confidence": 45,
+      "config": "Call of Duty Modern Warfare 4.cfg",
+      "about": {
+        "en": "Trained by PowerAim on about 10,000 images. One class: enemy.",
+        "de": "Von PowerAim mit rund 10,000 Bildern trainiert. Eine Klasse: Gegner."
+      },
+      "configExtras": {
+        "en": "Auto ping: marks the enemy you look at (middle mouse button / D-pad up).",
+        "de": "Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste / Steuerkreuz hoch)."
+      }
+    },
+    {
+      "name": "Call of Duty: Warzone",
+      "match": [
+        "Warzone"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962663/c5be0e42beb9bc881855e5d8cbac003576c0ab4c/header.jpg",
+      "model": "Warzone (6.5K) by PowerAim.onnx",
+      "confidence": 50,
+      "config": "Call of Duty Warzone.cfg",
+      "about": {
+        "en": "Trained by PowerAim on about 6,500 images. One class: enemy.",
+        "de": "Von PowerAim mit rund 6,500 Bildern trainiert. Eine Klasse: Gegner."
+      },
+      "configExtras": {
+        "en": "Auto ping: marks the enemy you look at (middle mouse button / D-pad up).",
+        "de": "Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste / Steuerkreuz hoch)."
+      }
+    },
+    {
+      "name": "Call of Duty: Black Ops 6 & 7",
+      "match": [
+        "Black Ops 6",
+        "Black Ops 7",
+        "BO6",
+        "BO7"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3606480/d7041a15f572f7702d5f4bc97e498cd3e1cc62e2/header.jpg",
+      "model": "Black Ops 6 & 7 (1.2K) by PowerAim.onnx",
+      "confidence": 40,
+      "config": "Call of Duty Black Ops.cfg",
+      "about": {
+        "en": "Trained by PowerAim on about 1,200 images. One class: enemy.",
+        "de": "Von PowerAim mit rund 1,200 Bildern trainiert. Eine Klasse: Gegner."
+      },
+      "configExtras": {
+        "en": "Auto ping: marks the enemy you look at (middle mouse button / D-pad up).",
+        "de": "Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste / Steuerkreuz hoch)."
+      }
+    },
+    {
+      "name": "Call of Duty: Black Ops II",
+      "match": [
+        "Black Ops 2",
+        "Black Ops II"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/202970/header.jpg"
+    },
+    {
+      "name": "Call of Duty",
+      "match": [
+        "COD_",
+        "Call of Duty"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/23af6cf41e2d09620caa07700a4cb3288dbcbaa8/header.jpg"
+    },
+    {
+      "name": "Battlefield 6",
+      "match": [
+        "Battlefield 6",
+        "Battlefield_6"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2807960/c12d12ce3c7d217398d3fcad77427bfc9d57c570/header.jpg",
+      "model": "Battlefield 6 (6.3K) by PowerAim.onnx",
+      "confidence": 40,
+      "config": "Battlefield 6.cfg",
+      "about": {
+        "en": "Trained by PowerAim on about 6,300 images. One class: enemy.",
+        "de": "Von PowerAim mit rund 6,300 Bildern trainiert. Eine Klasse: Gegner."
+      },
+      "configExtras": {
+        "en": "Auto spot: marks the enemy you look at (Q / RB).",
+        "de": "Auto-Spot: markiert den Gegner, den du ansiehst (Q / RB)."
+      }
+    },
+    {
+      "name": "Battlefield 4",
+      "match": [
+        "Battlefield 4"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1238860/header.jpg"
+    },
+    {
+      "name": "Battlefield 3",
+      "match": [
+        "Battlefield 3"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1238820/header.jpg"
+    },
+    {
+      "name": "Delta Force",
+      "match": [
+        "Delta Force"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/9fc49ea59dfef12281d3c0d5da699f2a2e6dba67/header_alt_assets_17.jpg",
+      "model": "Delta Force (4.4K) by PowerAim.onnx",
+      "confidence": 40,
+      "config": "Delta Force.cfg",
+      "about": {
+        "en": "Trained by PowerAim on about 4,400 images. One class: enemy.",
+        "de": "Von PowerAim mit rund 4,400 Bildern trainiert. Eine Klasse: Gegner."
+      }
+    },
+    {
+      "name": "Splitgate 2",
+      "match": [
+        "Splitgate"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2918300/d122befe6378e2a0c8265e99d40d36091b9182a3/header.jpg",
+      "model": "Splitgate 2 (19.6K) by PowerAim.onnx",
+      "confidence": 45,
+      "config": "Splitgate 2.cfg",
+      "about": {
+        "en": "Trained by PowerAim on about 19,600 images. One class: enemy.",
+        "de": "Von PowerAim mit rund 19,600 Bildern trainiert. Eine Klasse: Gegner."
+      }
+    },
+    {
+      "name": "Apex Legends",
+      "match": [
+        "Apex"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/4219c147f1e094297c726d537518babba7f3ae2d/header.jpg",
+      "model": "Apex Legends (20k) by brock.onnx",
+      "confidence": 50,
+      "config": "Apex Legends.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      },
+      "configExtras": {
+        "en": "Auto ping: marks the enemy you look at (middle mouse button / RB).",
+        "de": "Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste / RB)."
+      }
+    },
+    {
+      "name": "Counter-Strike 2",
+      "match": [
+        "CS2",
+        "Counter-Strike",
+        "cstest"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header.jpg",
+      "model": "CS2 by Kwnema.onnx",
+      "confidence": 50,
+      "config": "Counter-Strike 2.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      },
+      "configExtras": {
+        "en": "Aims while you fire, because most weapons here have no aim-down-sights key.",
+        "de": "Zielt, während du feuerst, weil die meisten Waffen hier keine Zieltaste haben."
+      }
+    },
+    {
+      "name": "Rainbow Six Siege",
+      "match": [
+        "R6"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/1c7b1ea3405a69c54429e2aa3dc31f3cbbeaa456/header_alt_assets_28.jpg",
+      "model": "R6 [V2] by lazy.onnx",
+      "confidence": 50,
+      "config": "Rainbow Six Siege.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      }
+    },
+    {
+      "name": "Overwatch 2",
+      "match": [
+        "Overwatch"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2357570/5c208b2699cd38ed6125d039be388fa744db54a4/header_alt_assets_23.jpg",
+      "model": "Overwatch_b284f5c2.onnx",
+      "confidence": 50,
+      "config": "Overwatch 2.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      },
+      "configExtras": {
+        "en": "Aims while you fire, because most weapons here have no aim-down-sights key. Auto ping: marks the enemy you look at (middle mouse button / D-pad left).",
+        "de": "Zielt, während du feuerst, weil die meisten Waffen hier keine Zieltaste haben. Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste / Steuerkreuz links)."
+      }
+    },
+    {
+      "name": "THE FINALS",
+      "match": [
+        "The Finals",
+        "The_Finals"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/4b0efa1275c8cedc030209eb174af726a5ca1776/header.jpg",
+      "model": "The Finals (20K) by Ardwrtbwrtb.onnx",
+      "confidence": 50,
+      "config": "The Finals.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      },
+      "configExtras": {
+        "en": "Auto ping: marks the enemy you look at (middle mouse button).",
+        "de": "Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste)."
+      }
+    },
+    {
+      "name": "Marvel Rivals",
+      "match": [
+        "Marvel"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/c82a472adcccdc8ad28c3a764150fb9629998a87/header_alt_assets_11.jpg"
+    },
+    {
+      "name": "PUBG: Battlegrounds",
+      "match": [
+        "PUBG"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/841ea38bc58cabb70aef65365cf50bc2d79329d9/header.jpg",
+      "model": "PUBG_b36548b9.onnx",
+      "confidence": 50,
+      "config": "PUBG.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      }
+    },
+    {
+      "name": "Rust",
+      "match": [
+        "Rust"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252490/header.jpg",
+      "model": "Rust (5K) by Roach.onnx",
+      "confidence": 50,
+      "config": "Rust.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      }
+    },
+    {
+      "name": "Fortnite",
+      "match": [
+        "Fortnite"
+      ],
+      "model": "Fortnite_73052f9d.onnx",
+      "confidence": 50,
+      "config": "Fortnite.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      },
+      "configExtras": {
+        "en": "Third-person filter is on, so your own character is not targeted. Auto ping: marks the enemy you look at (middle mouse button / D-pad left).",
+        "de": "Third-Person-Filter ist an, die eigene Figur wird nicht anvisiert. Auto-Ping: markiert den Gegner, den du ansiehst (mittlere Maustaste / Steuerkreuz links)."
+      }
+    },
+    {
+      "name": "Valorant",
+      "match": [
+        "Valorant"
+      ],
+      "model": "Valorant_66c6c8ac.onnx",
+      "confidence": 50,
+      "config": "Valorant.cfg",
+      "about": {
+        "en": "Community models; we have not measured them. Start at the suggested confidence and raise it if boxes appear on things that are not players.",
+        "de": "Community-Modelle, von uns nicht vermessen. Mit der empfohlenen Konfidenz starten und sie erhöhen, falls Boxen auf Dingen erscheinen, die keine Spieler sind."
+      },
+      "configExtras": {
+        "en": "Aims while you fire, because most weapons here have no aim-down-sights key.",
+        "de": "Zielt, während du feuerst, weil die meisten Waffen hier keine Zieltaste haben."
+      }
+    },
+    {
+      "name": "Krunker",
+      "match": [
+        "Krunker"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1408720/header.jpg"
+    },
+    {
+      "name": "Paladins",
+      "match": [
+        "Paladins"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/444090/header.jpg"
+    },
+    {
+      "name": "Warframe",
+      "match": [
+        "Warframe"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/1a3e7c2a05ce4e5cad5ac4c7e858cf5b0934704e/header.jpg"
+    },
+    {
+      "name": "War Thunder",
+      "match": [
+        "War Thunder"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/09150b32d79fc827c2d24bc7ee200748a3c1e43e/header.jpg"
+    },
+    {
+      "name": "Unturned",
+      "match": [
+        "Unturned"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304930/161ec2d6ace8a03afdb7a423510ff8f7d8b301ba/header.jpg"
+    },
+    {
+      "name": "BattleBit Remastered",
+      "match": [
+        "BattleBit"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/671860/header.jpg"
+    },
+    {
+      "name": "Red Dead Redemption 2",
+      "match": [
+        "Red Dead"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg"
+    },
+    {
+      "name": "Destiny 2",
+      "match": [
+        "D2 ("
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/0ccf0dc0a8c4ec078db7ab99ddc820b2fa884441/header.jpg"
+    },
+    {
+      "name": "Rogue Company",
+      "match": [
+        "Rogue Company"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872200/header.jpg"
+    },
+    {
+      "name": "Warface",
+      "match": [
+        "Warface"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3889960/86e5516e11ba90b6d262148796cd0548d15fecfa/header.jpg"
+    },
+    {
+      "name": "Blood Strike",
+      "match": [
+        "Blood Strike"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3199170/header.jpg"
+    },
+    {
+      "name": "Zula",
+      "match": [
+        "Zula"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/747610/header.jpg"
+    },
+    {
+      "name": "Banana Shooter",
+      "match": [
+        "Banana Shooter"
+      ],
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1949740/header.jpg"
+    },
+    {
+      "name": "Roblox",
+      "match": [
+        "ROBLOX",
+        "Arsenal",
+        "Bad Business",
+        "Phantom",
+        "Da Hood",
+        "Da_Hood",
+        "Aimblox",
+        "Big Paintball",
+        "Blade Ball",
+        "Counter Blox",
+        "CounterBlox",
+        "Criminality",
+        "Entry Point",
+        "Fallen Survival",
+        "Flag Wars",
+        "FortBlox",
+        "Frontlines",
+        "Gunfight Arena",
+        "Strucid",
+        "Riotfall",
+        "No-Scope",
+        "Red Match",
+        "SCP",
+        "Blood and Iron",
+        "Bow Battle",
+        "Trench Warfare",
+        "Gfa"
+      ]
+    },
+    {
+      "name": "Universal",
+      "match": [
+        "Universal",
+        "General_",
+        "AIO ",
+        "20k_pictures"
+      ],
+      "about": {
+        "en": "Not tied to one game: trained on people from several shooters. Try these when your game has no model of its own.",
+        "de": "Nicht an ein Spiel gebunden: mit Figuren aus mehreren Shootern trainiert. Einen Versuch wert, wenn dein Spiel kein eigenes Modell hat."
+      }
+    }
+  ]
+}

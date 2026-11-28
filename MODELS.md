@@ -66,3 +66,18 @@ If you want a model removed, open another PR removing the file, or open an Issue
 ---
 
 Thank you for contributing! PowerAim and the wider community benefit massively from shared models.
+
+## Games, pictures and ready-made configs in the store
+
+The in-app store groups models by game and shows a detail page with the game's picture. That information lives in
+[`store/catalog.json`](store/catalog.json), not in `models/` (everything in `models/` is listed as a download):
+
+- `match`: parts of a model file name that mean "this game". The first game in the list that matches wins.
+- `image`: an `https` picture shown on the card and the detail page. Without one the game's name is shown.
+- `model` and `confidence`: the model the game's config is built for and the suggested minimum confidence.
+- `config`: a file in `configs/` that is offered together with the game's models ("Model + config").
+- `about` and `configExtras`: short texts per language (`en` is the fallback).
+
+The app reads the catalog from the `main` branch and falls back to the copy it was built with, so a new game or
+picture needs a commit, not a release. The configs in `configs/` are generated (see `GameConfigTests`); a downloaded
+config keeps the user's own screen, controller, input method and global keys.

@@ -369,7 +369,8 @@ namespace PowerAim.Other
         public static async Task<Dictionary<string, GitHubFile>> RetrieveAndMergeFromRepos(
             IReadOnlyList<(string owner, string repo, string subPath)> repos,
             string localPath,
-            Dictionary<string, GitHubFile> allFiles)
+            Dictionary<string, GitHubFile> allFiles,
+            string? extension = null)
         {
             if (repos == null || repos.Count == 0) return allFiles;
 
@@ -390,6 +391,10 @@ namespace PowerAim.Other
             foreach (var group in grouped)
             {
                 var fileName = group.Key;
+
+                // The folder listing also returns readmes, sub-folders and internal files ("_default.cfg").
+                if (fileName.StartsWith('_') || (extension != null && !fileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+                    continue;
 
                 // Skip anything we already have locally.
                 if (File.Exists(Path.Combine(localPath, fileName))) continue;
