@@ -81,7 +81,7 @@ public class SmartNeuralAntiRecoilAction : BaseAction
             return Task.CompletedTask;
         }
 
-        bool holding = InputBindingManager.IsHoldingBinding(MouseButtons.Left);
+        bool holding = AntiRecoilAction.FireKeyHeld();
         if (!holding)
         {
             if (_firing) Reset();
@@ -266,9 +266,10 @@ public class SmartNeuralAntiRecoilAction : BaseAction
 
     private static void ApplyMicroMove(int totalX, int totalY)
     {
-        if (MicroSteps <= 1)
+        // A stick takes a speed, not steps: one call, or the split would read as three times the speed.
+        if (MicroSteps <= 1 || InputSender.GamepadAimActive)
         {
-            InputSender.Move(totalX, totalY);
+            InputSender.MoveRecoil(totalX, totalY);
             return;
         }
 
@@ -282,7 +283,7 @@ public class SmartNeuralAntiRecoilAction : BaseAction
             int dx = sx + (i == MicroSteps - 1 ? rx : 0);
             int dy = sy + (i == MicroSteps - 1 ? ry : 0);
             if (dx != 0 || dy != 0)
-                InputSender.Move(dx, dy);
+                InputSender.MoveRecoil(dx, dy);
         }
     }
 

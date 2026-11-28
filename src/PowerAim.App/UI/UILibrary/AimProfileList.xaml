@@ -114,9 +114,17 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <Border Grid.Row="1">
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource FluentIconButton}"
-                    HorizontalAlignment="Right"
+                    ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AimSimpleAdd'}"
+                    MouseDown="SwallowMouse"
+                    Click="AddSimpleProfile_Click"
+                    Foreground="{DynamicResource FluentTextPrimary}"
+                    Content="&#xE945;"
+                    Padding="0,0,0,0"
+                    FontSize="18"
+                    Width="50" />
+                <Button Style="{StaticResource FluentIconButton}"
                     ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AimAddProfile'}"
                     MouseDown="SwallowMouse"
                     Click="AddProfile_Click"
@@ -125,7 +133,7 @@
                     Padding="0,0,0,0"
                     FontSize="20"
                     Width="50" />
-            </Border>
+            </StackPanel>
         </Grid>
     </Border>
 </UserControl>

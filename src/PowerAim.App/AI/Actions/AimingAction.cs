@@ -43,6 +43,8 @@ public class AimingAction : BaseAction
     // Sticky-nearest target (model space) — keeps the aim on the same enemy across frames instead of
     // snapping to whoever happens to be nearest the crosshair. Used when target tracking is OFF.
     private double _lastTargetX, _lastTargetY;
+    private double _lastSeenMs;
+    private const double LostGraceMs = 120;
     private bool _hasLastTarget;
     // Opt-in target tracking (UseTargetTracking): stable identity + switch hysteresis. The aim point
     // is always taken from the track's RAW last detection, never its velocity-extrapolated box, so the
@@ -242,7 +244,16 @@ public class AimingAction : BaseAction
         else
         {
             var target = SelectNearestSticky(predictions, center, center, stickyModelPx);
-            if (target == null) { SetStatus(predictions.Length > 0 ? AimStatus.NoTarget : AimStatus.NoDetections); Disengage(); return; }
+            if (target == null)
+            {
+                SetStatus(predictions.Length > 0 ? AimStatus.NoTarget : AimStatus.NoDetections);
+                // A detection dropping out for a frame or two must not forget the target: the next frame
+                // would re-pick whoever is nearest the crosshair, and the aim jumps to someone else.
+                if (_hasLastTarget && _clock.Elapsed.TotalMilliseconds - _lastSeenMs < LostGraceMs) return;
+                Disengage();
+                return;
+            }
+            _lastSeenMs = _clock.Elapsed.TotalMilliseconds;
             box = target.Rectangle;
             aimClass = target.ClassId;
             aimKeypoints = target.Keypoints;

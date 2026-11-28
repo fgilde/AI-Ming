@@ -70,6 +70,14 @@ namespace PowerAim.UI.UILibrary
                 MainWindow.Instance!.OpenAntiRecoilEditor(profile, isNew: false, commit: _ => { });
         }
 
+        /// <summary>A few questions instead of the full editor. The result becomes the active profile, so it works at once.</summary>
+        private void AddSimpleProfile_Click(object sender, RoutedEventArgs e)
+        {
+            if (PowerAim.UI.Visuality.AntiRecoilSimpleDialog.Show(Window.GetWindow(this)) is not { } profile) return;
+            Profiles.Add(profile);
+            AntiRecoilProfileManager.Instance.SetActiveProfile(profile.Id, notify: true);
+        }
+
         private void AddProfile_Click(object sender, RoutedEventArgs e)
         {
             var draft = new AntiRecoilProfile { Name = "New profile" };

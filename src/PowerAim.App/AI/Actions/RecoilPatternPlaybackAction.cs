@@ -109,7 +109,7 @@ public class RecoilPatternPlaybackAction : BaseAction
         int dy = (int)Math.Round(targetY - _lastAppliedY);
         if (dx != 0 || dy != 0)
         {
-            InputSender.Move(dx, dy);
+            InputSender.MoveRecoil(dx, dy);
             _lastAppliedX += dx;
             _lastAppliedY += dy;
         }

@@ -72,6 +72,13 @@ namespace PowerAim.UI.UILibrary
             });
         }
 
+        /// <summary>A few questions instead of the full editor; the result can still be edited like any profile.</summary>
+        private void AddSimpleProfile_Click(object sender, RoutedEventArgs e)
+        {
+            if (PowerAim.UI.Visuality.AimSimpleDialog.Show(Window.GetWindow(this)) is { } profile)
+                Profiles.Add(profile);
+        }
+
         /// <summary>Copy below the original, to try a variant without touching it.</summary>
         private void DuplicateProfile_Click(object sender, RoutedEventArgs e)
         {

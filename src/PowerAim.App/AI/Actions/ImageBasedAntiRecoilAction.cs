@@ -61,7 +61,7 @@ public class ImageBasedAntiRecoilAction : BaseAction
     public override Task ExecuteAsync(Prediction[] predictions)
     {
         if (!Active) { Reset(); return Task.CompletedTask; }
-        if (!InputBindingManager.IsHoldingBinding(MouseButtons.Left)) { Reset(); return Task.CompletedTask; }
+        if (!AntiRecoilAction.FireKeyHeld()) { Reset(); return Task.CompletedTask; }
 
         var capture = ImageCapture;
         if (capture == null) return Task.CompletedTask;
@@ -132,7 +132,7 @@ public class ImageBasedAntiRecoilAction : BaseAction
             int my = (int)Math.Round(Math.Clamp(compY, -MaxStepY, MaxStepY));
             int mx = (int)Math.Round(Math.Clamp(compX, -MaxStepX, MaxStepX));
 
-            if (my != 0 || mx != 0) InputSender.Move(mx, my);
+            if (my != 0 || mx != 0) InputSender.MoveRecoil(mx, my);
         }
         finally
         {

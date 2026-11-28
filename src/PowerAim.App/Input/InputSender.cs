@@ -69,6 +69,34 @@ namespace PowerAim.Input
             else MouseManager.Move(dx, dy);
         }
 
+        private static double _lastRecoilMs = double.NegativeInfinity;
+
+        /// <summary>
+        ///     A recoil-compensation step. Mouse: a plain relative move. Gamepad: recoil is a steady pull, and a
+        ///     stick sets a speed — so the steps become a speed (pixels per second over the game's turn speed)
+        ///     that is ADDED to the aim vector or the user's stick. Through <see cref="Move"/> it replaced the aim
+        ///     vector for one frame and was gone again.
+        /// </summary>
+        public static void MoveRecoil(int dx, int dy)
+        {
+            if (!GamepadAimActive) { MouseManager.Move(dx, dy); return; }
+            var sender = GamepadManager.GamepadSender;
+            if (sender == null || !sender.CanWork) return;
+
+            double now = _stickClock.Elapsed.TotalMilliseconds;
+            double stepMs = Math.Clamp(now - _lastRecoilMs, 4, 250); // the first step of a burst counts as a slow one
+            _lastRecoilMs = now;
+            double turnSpeed = Math.Max(100, AppConfig.Current?.ControllerSettings?.StickTurnSpeedPxPerSec ?? 3000);
+            var options = StickOptions();
+            double x = dx * 1000.0 / stepMs / turnSpeed;
+            double y = -dy * 1000.0 / stepMs / turnSpeed; // stick Y is up
+            if (options.InvertAiY) y = -y;
+            _stickMixer.SetRecoil(Math.Clamp(x, -1, 1), Math.Clamp(y, -1, 1), now + stepMs * 1.5 + 20);
+            ClaimAimStick(sender);
+            PushStick(sender, options);
+            EnsureStickThread();
+        }
+
         /// <summary>
         ///     Same semantics as <see cref="MouseManager.MoveCrosshair"/> — compute the delta
         ///     from the detected point to the crosshair centre, then dispatch through whichever
@@ -221,7 +249,7 @@ namespace PowerAim.Input
         private static void PushStick(IGamepadSender sender, PowerAim.Input.Gamepad.StickShapeOptions options)
         {
             double userX = 0, userY = 0, leftX = 0;
-            if ((options.ManualOverridePct > 0 || options.AntiStrafePct > 0)
+            if ((options.ManualOverridePct > 0 || options.AntiStrafePct > 0 || _stickMixer.RecoilActive(_stickClock.Elapsed.TotalMilliseconds))
                 && GamepadManager.GamepadReader is IGamepadStateSource { IsConnected: true } source)
             {
                 var pad = source.GetState().Gamepad;

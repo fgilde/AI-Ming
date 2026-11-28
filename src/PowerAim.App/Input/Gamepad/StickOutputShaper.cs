@@ -102,6 +102,26 @@ public static class StickOutputShaper
     ///     Blend the shaped aim vector with the physical right stick (manual override), add the anti-strafe
     ///     push and keep the result inside the unit circle.
     /// </summary>
+    /// <summary>
+    ///     Adds a recoil bias (share of the game's turn speed per axis) to a stick value. A stick at rest gets
+    ///     the bias shaped on its own, so it clears the game's deadzone; a deflected stick is already past it.
+    /// </summary>
+    // ponytail: the response curve is ignored for a deflected stick (bias added linearly); shape in speed space if that shows.
+    public static (double X, double Y) AddBias(double x, double y, double biasX, double biasY, StickShapeOptions o)
+    {
+        double dz = Math.Clamp(o.GameDeadzonePct, 0, 99) / 100.0;
+        if (Math.Sqrt(x * x + y * y) <= Math.Max(dz, 0.02))
+            (x, y) = ShapeAi(biasX, biasY, o with { InvertAiY = false });
+        else
+        {
+            x += biasX * (1 - dz);
+            y += biasY * (1 - dz);
+        }
+        double len = Math.Sqrt(x * x + y * y);
+        if (len > 1) { x /= len; y /= len; }
+        return (x, y);
+    }
+
     public static (double X, double Y) Mix(double aiX, double aiY, double userX, double userY, double leftX, StickShapeOptions o)
     {
         double blend = Math.Clamp(Math.Sqrt(userX * userX + userY * userY), 0, 1) * Math.Clamp(o.ManualOverridePct, 0, 100) / 100.0;
@@ -138,6 +158,28 @@ public sealed class StickMixer
     private double _aiAtMs = double.NegativeInfinity;
     private double _releasedAtMs = double.NegativeInfinity;
 
+    private double _recoilX, _recoilY;
+    private double _recoilUntilMs = double.NegativeInfinity;
+
+    /// <summary>
+    ///     Recoil compensation as a share of the turn speed per axis, valid until <paramref name="untilMs"/>.
+    ///     It rides on top of whatever drives the stick — the aim vector or the user — instead of replacing it.
+    /// </summary>
+    public void SetRecoil(double x, double y, double untilMs)
+    {
+        lock (_gate)
+        {
+            _recoilX = x;
+            _recoilY = y;
+            _recoilUntilMs = untilMs;
+        }
+    }
+
+    public bool RecoilActive(double nowMs)
+    {
+        lock (_gate) return nowMs < _recoilUntilMs;
+    }
+
     public void SetAi(double x, double y, double nowMs)
     {
         lock (_gate)
@@ -152,7 +194,7 @@ public sealed class StickMixer
     /// <summary>True while an aim vector younger than <see cref="ReleaseAfterMs"/> exists.</summary>
     public bool IsFresh(double nowMs)
     {
-        lock (_gate) return nowMs - _aiAtMs < ReleaseAfterMs;
+        lock (_gate) return nowMs - _aiAtMs < ReleaseAfterMs || nowMs < _recoilUntilMs;
     }
 
     /// <summary>
@@ -162,7 +204,7 @@ public sealed class StickMixer
     public bool CanHandBack(double nowMs)
     {
         lock (_gate)
-            return nowMs - _aiAtMs >= ReleaseAfterMs
+            return nowMs - _aiAtMs >= ReleaseAfterMs && nowMs >= _recoilUntilMs
                    && !double.IsNegativeInfinity(_releasedAtMs) && nowMs - _releasedAtMs >= PassThroughDelayMs;
     }
 
@@ -171,6 +213,15 @@ public sealed class StickMixer
         lock (_gate)
         {
             bool usesPhysical = o.ManualOverridePct > 0 || o.AntiStrafePct > 0;
+            if (nowMs < _recoilUntilMs)
+            {
+                // Without an aim vector the user's own stick stays in charge; we own the axes, so we pass it on.
+                bool aiming = nowMs - _aiAtMs < ReleaseAfterMs;
+                var (x, y) = !aiming ? (Math.Clamp(userX, -1, 1), Math.Clamp(userY, -1, 1))
+                    : usesPhysical ? StickOutputShaper.Mix(_aiX, _aiY, userX, userY, leftX, o) : (_aiX, _aiY);
+                if (!aiming) _releasedAtMs = nowMs - PassThroughDelayMs; // no neutral gap once the recoil ends
+                return StickOutputShaper.AddBias(x, y, _recoilX, _recoilY, o);
+            }
             if (nowMs - _aiAtMs < ReleaseAfterMs)
                 return usesPhysical ? StickOutputShaper.Mix(_aiX, _aiY, userX, userY, leftX, o) : (_aiX, _aiY);
 

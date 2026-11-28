@@ -52,6 +52,13 @@ namespace PowerAim.UI.UILibrary
             }
         }
 
+        /// <summary>A few questions instead of the full editor; the result can still be edited like any trigger.</summary>
+        private void AddSimpleTrigger_Click(object sender, RoutedEventArgs e)
+        {
+            if (PowerAim.UI.Visuality.TriggerSimpleDialog.Show(Window.GetWindow(this)) is { } trigger)
+                Triggers.Add(trigger);
+        }
+
         private void AddTrigger_Click(object sender, RoutedEventArgs e)
         {
             var draft = new ActionTrigger();

@@ -49,12 +49,7 @@ public class AntiRecoilAction : BaseAction
             return Task.CompletedTask;
         }
 
-        var keybind = AppConfig.Current.BindingSettings.AntiRecoilKeybind;
-        bool isHolding = keybind != null && keybind.IsValid
-            ? InputBindingManager.IsHoldingBindingFor(keybind, TimeSpan.Zero)
-            : InputBindingManager.IsHoldingBinding(MouseButtons.Left);
-
-        if (!isHolding)
+        if (!FireKeyHeld())
         {
             _wasHolding = false;
             return Task.CompletedTask;
@@ -73,9 +68,18 @@ public class AntiRecoilAction : BaseAction
         if ((now - _keyDownAt).TotalMilliseconds < profile.HoldTime) return Task.CompletedTask;
         if ((now - _lastApplyAt).TotalMilliseconds < profile.FireRate) return Task.CompletedTask;
 
-        InputSender.Move(profile.XRecoil, profile.YRecoil);
+        InputSender.MoveRecoil(profile.XRecoil, profile.YRecoil);
         _lastApplyAt = now;
         return Task.CompletedTask;
+    }
+
+    /// <summary>The configured fire key (left mouse button when none is set) — the same for every recoil engine.</summary>
+    internal static bool FireKeyHeld()
+    {
+        var keybind = AppConfig.Current.BindingSettings.AntiRecoilKeybind;
+        return keybind is { IsValid: true }
+            ? InputBindingManager.IsHoldingBindingFor(keybind, TimeSpan.Zero)
+            : InputBindingManager.IsHoldingBinding(MouseButtons.Left);
     }
 
     public override Task OnPause()  { _wasHolding = false; return Task.CompletedTask; }
