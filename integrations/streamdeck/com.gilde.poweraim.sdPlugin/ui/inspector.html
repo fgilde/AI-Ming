@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Power Aim</title>
+<style>
+  body { margin: 0; padding: 12px 16px; background: #2d2d2d; color: #d8d8d8; font: 12px/1.4 "Segoe UI", sans-serif; }
+  label { display: block; margin-bottom: 6px; color: #969696; }
+  select { width: 100%; padding: 5px; background: #3d3d3d; color: #d8d8d8; border: 1px solid #555; border-radius: 3px; font: inherit; }
+  p { margin: 10px 0 0; color: #969696; }
+</style>
+</head>
+<body>
+<label for="item">Controls</label>
+<select id="item"><option value="">…</option></select>
+<p id="hint"></p>
+<script>
+// The Stream Deck app calls this once the panel is open.
+function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+    const { action, payload } = JSON.parse(actionInfo);
+    const chosen = (payload.settings || {}).id || '';
+    const select = document.getElementById('item'), hint = document.getElementById('hint');
+    const socket = new WebSocket('ws://127.0.0.1:' + port);
+    const send = (event, data) => socket.send(JSON.stringify({ event, action, context: uuid, payload: data }));
+
+    socket.onopen = () => {
+        socket.send(JSON.stringify({ event: registerEvent, uuid }));
+        send('sendToPlugin', { request: 'items' });
+    };
+    socket.onmessage = message => {
+        const { event, payload } = JSON.parse(message.data);
+        if (event !== 'sendToPropertyInspector') return;
+        select.replaceChildren(new Option('Choose…', ''));
+        for (const item of payload.items) select.add(new Option(item.group + ': ' + item.title, item.id));
+        if (chosen && ![...select.options].some(option => option.value === chosen)) select.add(new Option(chosen, chosen));
+        select.value = chosen;
+        hint.textContent = payload.connected ? '' : 'Power Aim does not answer. Start it and switch on "Remote control" on its Remote control page, then open this panel again.';
+    };
+    select.onchange = () => send('setSettings', { id: select.value });
+}
+</script>
+</body>
+</html>

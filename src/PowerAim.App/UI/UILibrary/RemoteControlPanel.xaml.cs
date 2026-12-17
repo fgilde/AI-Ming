@@ -14,7 +14,7 @@ using PowerAim.UI.Visuality;
 namespace PowerAim.UI.UILibrary;
 
 /// <summary>
-///     The remote control page: switch the server on, see its state and token, install the Loupedeck plugin,
+///     The remote control page: switch the server on, see its state and token, install the device plugins,
 ///     choose what a device may control, try each item, and read the last requests.
 /// </summary>
 public partial class RemoteControlPanel : UserControl
@@ -26,6 +26,12 @@ public partial class RemoteControlPanel : UserControl
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Logi", "LogiPluginService");
     private static readonly string PluginsFolder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Logi", "LogiPluginService", "Plugins");
+
+    /// <summary>The Stream Deck plugin package shipped beside the app (built by tools/build.ps1).</summary>
+    public static string StreamDeckPackage => Path.Combine(AppContext.BaseDirectory, "integrations", "PowerAim.streamDeckPlugin");
+
+    private static readonly string StreamDeckFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Elgato", "StreamDeck");
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
 
@@ -78,6 +84,8 @@ public partial class RemoteControlPanel : UserControl
 
         PluginIntro.Text = Locale.RemotePluginIntro;
         PluginInstall.Content = Locale.RemotePluginInstall;
+        StreamDeckIntro.Text = Locale.RemoteStreamDeckIntro;
+        StreamDeckInstall.Content = Locale.RemoteStreamDeckInstall;
 
         ItemsTitle.Text = Locale.RemoteItemsTitle;
         ItemsIntro.Text = Locale.RemoteItemsIntro;
@@ -96,6 +104,10 @@ public partial class RemoteControlPanel : UserControl
             : Directory.Exists(Path.Combine(PluginsFolder, "PowerAim")) || File.Exists(Path.Combine(PluginsFolder, "PowerAimPlugin.link"))
                 ? Locale.RemotePluginInstalled
                 : Locale.RemotePluginNotInstalled;
+
+        StreamDeckStatus.Text = !Directory.Exists(StreamDeckFolder) ? Locale.RemoteStreamDeckNoApp
+            : Directory.Exists(Path.Combine(StreamDeckFolder, "Plugins", "com.gilde.poweraim.sdPlugin")) ? Locale.RemotePluginInstalled
+            : Locale.RemotePluginNotInstalled;
 
         var items = RemoteCatalog.Items();
         bool same = items.Count == _rows.Count;
@@ -136,15 +148,19 @@ public partial class RemoteControlPanel : UserControl
         TokenBox.Text = Settings.Token;
     }
 
-    private void PluginInstall_Click(object sender, RoutedEventArgs e)
+    private void PluginInstall_Click(object sender, RoutedEventArgs e) => Install(PluginPackage);
+
+    private void StreamDeckInstall_Click(object sender, RoutedEventArgs e) => Install(StreamDeckPackage);
+
+    private static void Install(string package)
     {
-        if (!File.Exists(PluginPackage))
+        if (!File.Exists(package))
         {
-            new NoticeBar(string.Format(Locale.RemotePluginFileMissing, PluginPackage), 6000).Show();
+            new NoticeBar(string.Format(Locale.RemotePluginFileMissing, package), 6000).Show();
             return;
         }
-        // The Loupedeck software owns this file type: opening the package installs the plugin.
-        try { Process.Start(new ProcessStartInfo(PluginPackage) { UseShellExecute = true }); }
+        // The device's software owns this file type: opening the package installs the plugin.
+        try { Process.Start(new ProcessStartInfo(package) { UseShellExecute = true }); }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
             new NoticeBar(string.Format(Locale.ErrorFormat, ex.Message), 6000).Show();

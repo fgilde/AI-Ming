@@ -47,6 +47,17 @@
             </StackPanel>
         </Border>
 
+        <!-- ====== Stream Deck plugin ====== -->
+        <Border Style="{DynamicResource FluentCard}">
+            <StackPanel>
+                <TextBlock Text="Stream Deck" Style="{DynamicResource FluentSectionTitle}" />
+                <TextBlock x:Name="StreamDeckIntro" Style="{DynamicResource FluentCaption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                <TextBlock x:Name="StreamDeckStatus" Style="{DynamicResource FluentBody}" TextWrapping="Wrap" Margin="4,0,4,8" />
+                <Button x:Name="StreamDeckInstall" HorizontalAlignment="Left" Margin="4,0,0,0" Padding="12,4,12,4" MinHeight="28"
+                        Style="{DynamicResource FluentStandardButton}" Click="StreamDeckInstall_Click" />
+            </StackPanel>
+        </Border>
+
         <!-- ====== Items: what a device may see and change ====== -->
         <Border Style="{DynamicResource FluentCard}">
             <StackPanel>

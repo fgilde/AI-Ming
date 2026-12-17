@@ -2,8 +2,9 @@
 
   <!--
     Loupedeck / Logi Plugin Service plugin for the app's remote control.
-    Needs the Loupedeck software on the build machine (it provides PluginApi.dll), which is why this
-    project is not part of PowerAim.sln. tools/build.ps1 builds and packs it when the software is there.
+    Compiles against Logitech's LogiPluginApi package from nuget.org, so it builds on any machine,
+    also on GitHub where no Loupedeck software is installed. Not part of PowerAim.sln because it is
+    not part of the app; tools/build.ps1 builds and packs it into the release.
 
     Debug build: also writes the .link file that makes the plugin service load the plugin straight from
     bin\Debug, and asks the service to reload it.
@@ -17,7 +18,8 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
-    <PluginApiDir>$(ProgramFiles)\Logi\LogiPluginService\</PluginApiDir>
+    <!-- LogiPluginApi drags Logitech's own StyleCop rules in; they are not this project's rules. -->
+    <RunAnalyzers>false</RunAnalyzers>
     <PluginDir>$(LocalAppData)\Logi\LogiPluginService\Plugins\</PluginDir>
     <PluginShortName>PowerAim</PluginShortName>
     <BaseOutputPath>$(MSBuildThisFileDirectory)bin\</BaseOutputPath>
@@ -30,10 +32,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="PluginApi">
-      <HintPath>$(PluginApiDir)PluginApi.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <!-- Only to compile against: at run time the plugin service brings its own PluginApi.dll. -->
+    <PackageReference Include="LogiPluginApi" Version="6.4.2.3567" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- The package layout the plugin service expects: metadata\ beside bin\. -->
@@ -49,7 +49,8 @@
     <Exec Command="start loupedeck:plugin/$(PluginShortName)/reload" ContinueOnError="true" />
   </Target>
 
-  <Target Name="PluginClean" AfterTargets="CoreClean">
+  <!-- Debug only: a rebuild of the release package must not take the development link away. -->
+  <Target Name="PluginClean" AfterTargets="CoreClean" Condition="'$(Configuration)' == 'Debug'">
     <Delete Files="$(PluginDir)$(AssemblyName).link" />
   </Target>
 

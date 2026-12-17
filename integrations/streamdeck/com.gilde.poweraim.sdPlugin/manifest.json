@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Power Aim",
+  "Version": "1.0.0.0",
+  "Author": "Power Aim",
+  "Description": "Buttons and dials for Power Aim: switch toggles, aim profiles and triggers, load configs and turn sliders. Buttons show whether a feature is on.",
+  "URL": "https://github.com/fgilde/AI-Ming",
+  "UUID": "com.gilde.poweraim",
+  "Icon": "imgs/plugin",
+  "Category": "Power Aim",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "plugin.js",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "7.1" },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Nodejs": { "Version": "24" },
+  "Actions": [
+    {
+      "UUID": "com.gilde.poweraim.toggle",
+      "Name": "Toggle",
+      "Tooltip": "Switches a toggle, an aim profile or a trigger. Green while it is on.",
+      "Icon": "imgs/action-toggle",
+      "Controllers": ["Keypad"],
+      "PropertyInspectorPath": "ui/inspector.html",
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "imgs/key-off" }, { "Image": "imgs/key-on" }]
+    },
+    {
+      "UUID": "com.gilde.poweraim.config",
+      "Name": "Load config",
+      "Tooltip": "Loads a config.",
+      "Icon": "imgs/action-config",
+      "Controllers": ["Keypad"],
+      "PropertyInspectorPath": "ui/inspector.html",
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "imgs/key-config" }]
+    },
+    {
+      "UUID": "com.gilde.poweraim.slider",
+      "Name": "Slider",
+      "Tooltip": "Changes a slider with a dial. One click of the dial is one step of the slider.",
+      "Icon": "imgs/action-slider",
+      "Controllers": ["Encoder"],
+      "PropertyInspectorPath": "ui/inspector.html",
+      "UserTitleEnabled": false,
+      "Encoder": { "layout": "$B1", "TriggerDescription": { "Rotate": "Change the value" } },
+      "States": [{ "Image": "imgs/key-off" }]
+    }
+  ]
+}

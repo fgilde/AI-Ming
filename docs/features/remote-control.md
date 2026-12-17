@@ -37,6 +37,26 @@ In the Loupedeck software the plugin **Power Aim** then offers:
 While PowerAim is closed or its remote control is off, the buttons are dark and show `–`; they come back by
 themselves when the app is there again.
 
+## Stream Deck
+
+**Install Stream Deck plugin** opens the plugin package; the Stream Deck app asks whether to install it. It
+needs Stream Deck 7.1 or newer and finds port and token by itself.
+
+The plugin was built and tested against Elgato's documentation and a stand-in for the Stream Deck app, **not yet
+on a real Stream Deck**. If something does not work, please open an issue.
+
+In the Stream Deck app the category **Power Aim** then offers three actions. Drag one onto a key or dial and
+choose in its settings what it controls:
+
+| Action | Use it on | What it does |
+|---|---|---|
+| **Toggle** | A key | A toggle, aim profile or trigger. Press switches it, the key is green while it is on |
+| **Load config** | A key | Press loads the chosen config |
+| **Slider** | A dial (Stream Deck +) | Turning changes the slider by its own step, the touch strip shows value and position |
+
+While PowerAim is closed or its remote control is off, keys show `–` under their name and answer a press with
+the warning sign; they come back by themselves when the app is there again.
+
 ## What can be controlled
 
 The table lists everything a device may see and change: every toggle and slider of the settings pages, each aim
@@ -48,7 +68,7 @@ profile and trigger (on/off) and each config (load).
 
 **Last requests** shows what arrived and how it was answered, to find a wrongly assigned button.
 
-## Other devices (Stream Deck, scripts)
+## Other devices and scripts
 
 Anything that can send an HTTP request on this PC can use the interface. Send the token in the header
 `Authorization: Bearer <token>` (or as `?token=` in the address).

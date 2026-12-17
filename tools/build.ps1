@@ -122,42 +122,46 @@ function Invoke-CodeSigning {
     }
 }
 
+# Writes a folder as a zip with forward slashes in the entry names (Windows PowerShell's own
+# Compress-Archive writes backslashes, which other programs read as part of the file name).
+function New-Zip {
+    param([string]$sourceDir, [string]$zipPath, [string]$prefix = "")
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    New-Item -ItemType Directory -Force (Split-Path $zipPath) | Out-Null
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in Get-ChildItem $sourceDir -Recurse -File) {
+            $entry = $prefix + $file.FullName.Substring($sourceDir.Length + 1).Replace('\', '/')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry)
+        }
+    } finally { $zip.Dispose() }
+}
+
+# The plugins for the app's remote control, as the packages the "Install ... plugin" buttons open.
+# Both build on any machine: the Loupedeck plugin compiles against Logitech's NuGet package, the
+# Stream Deck plugin is plain JavaScript.
+function Add-DevicePlugins {
+    param([string]$publishDir)
+    $target = Join-Path $publishDir "integrations"
+
+    # Loupedeck: a zip of metadata\ and bin\.
+    $loupedeck = Join-Path $repoRoot "integrations\loupedeck"
+    dotnet build (Join-Path $loupedeck "PowerAimPlugin.csproj") -c Release -v q -nologo
+    if ($LASTEXITCODE -ne 0) { throw "Loupedeck plugin build failed" }
+    New-Zip -sourceDir (Join-Path $loupedeck "bin\Release") -zipPath (Join-Path $target "PowerAim.lplug4")
+
+    # Stream Deck: a zip with the .sdPlugin folder at its root.
+    $sdPlugin = Join-Path $repoRoot "integrations\streamdeck\com.gilde.poweraim.sdPlugin"
+    New-Zip -sourceDir $sdPlugin -zipPath (Join-Path $target "PowerAim.streamDeckPlugin") -prefix "com.gilde.poweraim.sdPlugin/"
+    Write-Host "OK: device plugins -> $target"
+}
+
 # Funktion für das Erstellen mit oder ohne CUDA.
 # Note: we publish each executable project EXPLICITLY (PowerAim + Launcher) instead of running
 # `dotnet publish` from the solution root. The solution-wide publish picks up Core.csproj too,
 # which is a library — `PublishSingleFile=true` on a library produces error NETSDK1099 and
 # pollutes the build output. Targeting projects explicitly is the supported approach.
-# The Loupedeck plugin for the app's remote control, as the package its "Install Loupedeck plugin" button opens.
-# Building it needs the Loupedeck software on this machine (it provides PluginApi.dll); without it the release
-# is built without the plugin and the button says so.
-function Add-LoupedeckPlugin {
-    param([string]$publishDir)
-
-    $pluginRoot = Join-Path $repoRoot "integrations\loupedeck"
-    if (-not (Test-Path (Join-Path $env:ProgramFiles "Logi\LogiPluginService\PluginApi.dll"))) {
-        Write-Host "WARN: Loupedeck software not found, release is built without the Loupedeck plugin."
-        return
-    }
-    dotnet build (Join-Path $pluginRoot "PowerAimPlugin.csproj") -c Release -v q -nologo
-    if ($LASTEXITCODE -ne 0) { throw "Loupedeck plugin build failed" }
-
-    # A plugin package is a zip of metadata\ and bin\.
-    $target = Join-Path $publishDir "integrations"
-    New-Item -ItemType Directory -Force $target | Out-Null
-    $package = Join-Path $target "PowerAim.lplug4"
-    if (Test-Path $package) { Remove-Item $package -Force }
-    # Entry names are written by hand: Windows PowerShell would zip a folder with backslashes in them.
-    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-    $source = Join-Path $pluginRoot "bin\Release"
-    $zip = [System.IO.Compression.ZipFile]::Open($package, [System.IO.Compression.ZipArchiveMode]::Create)
-    try {
-        foreach ($file in Get-ChildItem $source -Recurse -File) {
-            $entry = $file.FullName.Substring($source.Length + 1).Replace('\', '/')
-            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry)
-        }
-    } finally { $zip.Dispose() }
-    Write-Host "OK: Loupedeck plugin -> $package"
-}
 
 function Build-ProjectWithCuda {
     param(
@@ -207,7 +211,7 @@ function Build-ProjectWithCuda {
 
     # Sign before anything is zipped or copied: Installer.exe is a byte copy of Launcher.exe, and
     # Authenticode covers the file content, not its name - so the copy inherits a valid signature.
-    Add-LoupedeckPlugin -publishDir $publishDir
+    Add-DevicePlugins -publishDir $publishDir
     Invoke-CodeSigning -publishDir $publishDir
 
     # Confirm side-by-side layout (launcher Skip requires app next to launcher).
@@ -413,3 +417,6 @@ if ($buildSucceeded) {
         Write-Host "Changes committed and pushed to main."
     }
 }
+
+# A failed build must fail the release job here, with its message, not later at the upload of a zip that is not there.
+if (-not $buildSucceeded) { exit 1 }
