@@ -24,7 +24,7 @@ public partial class MainWindow
 
     private System.Windows.Forms.NotifyIcon? _tray;
     private ContextMenu? _trayMenu;
-    private bool _exiting, _trayHintShown;
+    private bool _exiting;
 
     private void InitTray()
     {
@@ -62,11 +62,8 @@ public partial class MainWindow
         e.Cancel = true;
         SetActive(false);
         AppConfig.Current.Save();
-        // Not inside Closing itself: a window may not change its visibility while it is closing.
+        
         Dispatcher.BeginInvoke(Hide);
-        if (_trayHintShown) return;
-        _trayHintShown = true;
-        _tray.ShowBalloonTip(3000, Title, Locale.TrayStillRunning, System.Windows.Forms.ToolTipIcon.None);
     }
 
     private void OpenTrayMenu()
