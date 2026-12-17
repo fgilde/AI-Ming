@@ -69,7 +69,7 @@ public class AutoTriggerAction : BaseAction
             {
                 if (trigger.DwellMs > 0 || trigger.HoldWhileTrue) StepArmed(trigger);
                 // IsActive = valid + enabled + the per-trigger game filter (MatchProcess).
-                if (trigger.IsActive && (!trigger.NeedsDetection || _lastPredictions.Length > 0))
+                if (trigger.IsActive && (!trigger.NeedsDetection || DetectionsFor(trigger) > 0))
                 {
                     // At most one running handler per trigger — skip while the previous one (e.g. still
                     // inside its Delay) hasn't finished; a later frame re-dispatches it fresh.
@@ -160,7 +160,7 @@ public class AutoTriggerAction : BaseAction
     private void StepArmed(ActionTrigger trigger)
     {
         bool condition = trigger.IsActive
-                         && (!trigger.NeedsDetection || _lastPredictions.Length > 0)
+                         && (!trigger.NeedsDetection || DetectionsFor(trigger) > 0)
                          && TriggerKeysStateCorrect(trigger) && OcrConditionsMet(trigger) && !AntiOcrConditionBlocks(trigger)
                          && (!trigger.NeedsDetection || PredictionIsIntersecting(trigger, trigger.ExecutionIntersectionCheck, trigger.ExecutionIntersectionArea));
         bool armed = _dwellGates.GetOrAdd(trigger, _ => new DwellGate())
@@ -250,8 +250,10 @@ public class AutoTriggerAction : BaseAction
         if (check == TriggerCheck.Rule)
             return RuleHolds(trigger, area);
 
+        float min = MinConfidenceOf(trigger);
         foreach (var prediction in _lastPredictions)
         {
+            if (prediction.Confidence < min) continue;
             if (check == TriggerCheck.HeadIntersectingCenter && prediction.IsIntersectingCenter(area))
                 return true;
             if (check == TriggerCheck.IntersectingCenter && prediction.IsIntersectingCenter())
@@ -259,6 +261,19 @@ public class AutoTriggerAction : BaseAction
         }
 
         return false;
+    }
+
+    // Every trigger has its own minimum confidence: the frame's detections may include weaker ones that
+    // another trigger, an aim profile or the ESP asked for.
+    private static float MinConfidenceOf(ActionTrigger trigger) => (float)(trigger.MinConfidence / 100.0);
+
+    private int DetectionsFor(ActionTrigger trigger)
+    {
+        float min = MinConfidenceOf(trigger);
+        int count = 0;
+        foreach (var prediction in _lastPredictions)
+            if (prediction.Confidence >= min) count++;
+        return count;
     }
 
     // ---- Rule triggers: tracked targets (for motion) + the rule over them --------------------------
@@ -295,8 +310,11 @@ public class AutoTriggerAction : BaseAction
         if (rule == null) return false;
         int size = Math.Max(1, global::PowerAim.AI.PredictionLogic.CurrentImageSize);
         var context = new RuleContext(size, new System.Drawing.PointF(size / 2f, size / 2f), headArea,
-            trigger.ShotLatencyMs / 1000.0, trigger.AimSpreadPx, _lastPredictions.Length, OcrNumber);
-        return TriggerRules.AnyMatch(rule, _ruleTargets, context);
+            trigger.ShotLatencyMs / 1000.0, trigger.AimSpreadPx, DetectionsFor(trigger), OcrNumber);
+        float min = MinConfidenceOf(trigger);
+        foreach (var target in _ruleTargets)
+            if (target.Confidence >= min && rule.IsTrue(new TargetScope(target, context))) return true;
+        return false;
     }
 
     internal static double? OcrNumber(string region)

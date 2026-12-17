@@ -40,11 +40,13 @@ public static class AimSimpleDialog
         // Settings outside the profile that the result depends on — offered, never changed silently.
         var sliders = config.SliderSettings;
         AToggle? confidence = null, fov = null;
-        if (sliders.AIMinimumConfidence < AimSimpleSetup.RecommendedMinConfidence || sliders.FOVSize > AimSimpleSetup.RecommendedMaxFov)
+        // The new profile starts from the confidence of the profile that is live now.
+        double liveConfidence = config.AimSettings?.ActiveProfile?.MinConfidence ?? AI.DetectionConfidence.Default;
+        if (liveConfidence < AimSimpleSetup.RecommendedMinConfidence || sliders.FOVSize > AimSimpleSetup.RecommendedMaxFov)
             panel.Children.Add(Text(Locale.AimSimpleRecommend, 1, 14));
-        if (sliders.AIMinimumConfidence < AimSimpleSetup.RecommendedMinConfidence)
+        if (liveConfidence < AimSimpleSetup.RecommendedMinConfidence)
         {
-            confidence = panel.AddToggle(string.Format(Locale.AimSimpleRecConfidence, sliders.AIMinimumConfidence, AimSimpleSetup.RecommendedMinConfidence));
+            confidence = panel.AddToggle(string.Format(Locale.AimSimpleRecConfidence, liveConfidence, AimSimpleSetup.RecommendedMinConfidence));
             confidence.Checked = true;
             panel.Children.Add(Text(Locale.AimSimpleRecConfidenceWhy, 0.7));
         }
@@ -59,12 +61,12 @@ public static class AimSimpleDialog
             MessageDialog.DialogIcon.None, owner, body: panel);
         if (result != MessageDialog.DialogResult.OK) return null;
 
-        if (confidence?.Checked == true) sliders.AIMinimumConfidence = AimSimpleSetup.RecommendedMinConfidence;
         if (fov?.Checked == true) sliders.FOVSize = AimSimpleSetup.RecommendedMaxFov;
 
         var profile = new AimProfile();
         profile.CaptureFromGlobals(); // class rules, offsets and the rest start from what is live now
         AimSimpleSetup.Build(profile, device, target, feel);
+        profile.MinConfidence = confidence?.Checked == true ? AimSimpleSetup.RecommendedMinConfidence : liveConfidence;
         profile.Name = string.Format(Locale.AimSimpleProfileName, target switch
         {
             SimpleAimTarget.Chest => Locale.AimSimpleTargetChest,

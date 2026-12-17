@@ -65,36 +65,29 @@ namespace PowerAim.UI.Visuality
             Hide();
         }
 
-        public RelativeRect? HeadRelativeArea { get; set; }
-
-        private void UpdateHeadArea()
+        /// <summary>Outlines the areas inside the detection box (trigger areas, aim region), one border per area.</summary>
+        private void ShowAreas(IReadOnlyList<EspArea> areas)
         {
-            if (HeadRelativeArea is null)
-            {
-                HeadAreaBorder.Visibility = Visibility.Collapsed;
-                return;
-            }
-
             double parentWidth = DetectedPlayerFocus.ActualWidth;
             double parentHeight = DetectedPlayerFocus.ActualHeight;
+            var thickness = new Thickness(AppConfig.Current.SliderSettings.BorderThickness);
 
-            double headAreaWidth = parentWidth * HeadRelativeArea.Value.WidthPercentage;
-            double headAreaHeight = parentHeight * HeadRelativeArea.Value.HeightPercentage;
-            double headAreaLeft = parentWidth * HeadRelativeArea.Value.LeftMarginPercentage;
-            double headAreaTop = parentHeight * HeadRelativeArea.Value.TopMarginPercentage;
+            while (AreaCanvas.Children.Count < areas.Count) AreaCanvas.Children.Add(new Border());
+            for (int i = 0; i < AreaCanvas.Children.Count; i++)
+            {
+                var border = (Border)AreaCanvas.Children[i];
+                if (i >= areas.Count) { border.Visibility = Visibility.Collapsed; continue; }
 
-            HeadAreaBorder.Width = headAreaWidth;
-            HeadAreaBorder.Height = headAreaHeight;
-            Canvas.SetLeft(HeadAreaBorder, headAreaLeft);
-            Canvas.SetTop(HeadAreaBorder, headAreaTop);
-
-            HeadAreaBorder.Visibility = Visibility.Visible;
-        }
-
-        public void SetHeadRelativeArea(RelativeRect? relativeRect)
-        {
-            HeadRelativeArea = relativeRect;
-            UpdateHeadArea();
+                var (area, color) = areas[i];
+                border.Width = parentWidth * area.WidthPercentage;
+                border.Height = parentHeight * area.HeightPercentage;
+                Canvas.SetLeft(border, parentWidth * area.LeftMarginPercentage);
+                Canvas.SetTop(border, parentHeight * area.TopMarginPercentage);
+                border.BorderThickness = thickness;
+                if ((border.BorderBrush as System.Windows.Media.SolidColorBrush)?.Color != color)
+                    border.BorderBrush = new System.Windows.Media.SolidColorBrush(color);
+                border.Visibility = Visibility.Visible;
+            }
         }
 
         private void DetectedPlayerWindow_OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -142,7 +135,7 @@ namespace PowerAim.UI.Visuality
                 DetectedPlayerConfidence.Opacity = 0;
                 DetectedPlayerFocus.Opacity = 0;
                 DetectedTracers.Opacity = 0;
-                HeadAreaBorder.Visibility = Visibility.Collapsed;
+                ShowAreas([]);
                 return;
             }
             PredictionHost.Visibility = Visibility.Collapsed;
@@ -188,9 +181,7 @@ namespace PowerAim.UI.Visuality
             DetectedPlayerFocus.Width = boxW;
             DetectedPlayerFocus.Height = boxH;
 
-            var headRelativeRect = AppConfig.Current.Triggers.FirstOrDefault(t => t is { Enabled: true, ExecutionIntersectionCheck: TriggerCheck.HeadIntersectingCenter })?.ExecutionIntersectionArea ?? RelativeRect.Default;
-
-            SetHeadRelativeArea(AppConfig.Current.ToggleState.ShowTriggerHeadArea ? headRelativeRect : null);
+            ShowAreas(EspAreas.Current(AppConfig.Current));
         }
 
         public void DrawPredictions(Prediction[] predictions, Rect toRect)

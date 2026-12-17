@@ -1,0 +1,15 @@
+type: plugin4
+name: PowerAim
+displayName: Power Aim
+pluginFileName: PowerAimPlugin.dll
+version: 1.0.0
+author: Power Aim
+copyright: Power Aim
+minimumLoupedeckVersion: 6.4
+pluginFolderWin: bin
+supportedDevices:
+    # Loupedeck CT, Live and Live S, Razer Stream Controller.
+    - LoupedeckCtFamily
+license: PolyForm Noncommercial 1.0.0
+licenseUrl: https://polyformproject.org/licenses/noncommercial/1.0.0
+supportPageUrl: https://github.com/fgilde/AI-Ming/issues

@@ -8,6 +8,9 @@ using PowerAim.Other;
 using PowerAim.UI.Visuality;
 using Nextended.UI.WPF.Extensions;
 
+using PowerAim.AI;
+using PowerAim.AI.Aiming;
+
 namespace PowerAim.UI.UILibrary
 {
     /// <summary>
@@ -50,11 +53,14 @@ namespace PowerAim.UI.UILibrary
             self._boundProfile = self.Profile;
             self._tuneHandler = (s, ev) =>
             {
+                if (ev.PropertyName is nameof(AimProfile.RandomAimPoint) or nameof(AimProfile.AdditionalOffsetX) or nameof(AimProfile.AdditionalOffsetY))
+                    self.Dispatcher.BeginInvoke(new Action(self.UpdateAimPointStatus));
                 if (ev.PropertyName is nameof(AimProfile.SmartAim)
                     or nameof(AimProfile.UseTargetTracking)
                     or nameof(AimProfile.SmoothingMode)
                     or nameof(AimProfile.AimEngine)
                     or nameof(AimProfile.DynamicOffset)
+                    or nameof(AimProfile.UseTargetRule)
                     or nameof(AimProfile.PoseTarget))
                 {
                     self.Dispatcher.BeginInvoke(new Action(() =>
@@ -326,52 +332,11 @@ namespace PowerAim.UI.UILibrary
                 TunePanel.AddDropdown(Locale.PredictionMethod, Profile!.PredictionMethod,
                     v => { if (!_buildingTunePanel) Profile!.PredictionMethod = v; }).WithInfo(Locale.PredictionMethodInfo);
             }
-            // RandomAimPoint lives in the Aim-region section of the XAML (it picks a point INSIDE the
-            // region), not here.
-
             TunePanel.AddSlider(Locale.AimReactionDelay, "ms", 10, 10, 0, 500, false, 0, false)
                 .InitWith(s => s.WithInfo(Locale.AimReactionDelayTooltip))
                 .BindTo(() => Profile!.ReactionDelayMs);
 
-            // Aim point on top of the region: per-class rules, distance-dependent and fixed offset,
-            // pose keypoints. Applies to both aim paths.
-            TunePanel.AddButton(Locale.AimClassRules, b => b.WithInfo(Locale.AimClassRulesTooltip)).Reader.Click += (_, _) =>
-                PowerAim.UI.Visuality.ClassRulesDialog.ShowFor(Profile!, Window.GetWindow(this));
-            TunePanel.AddToggle(Locale.AimDynamicOffset, t => t.WithInfo(Locale.AimDynamicOffsetTooltip))
-                .BindTo(() => Profile!.DynamicOffset);
-            if (Profile!.DynamicOffset)
-            {
-                TunePanel.AddSlider(Locale.AimDynamicMinArea, "%", 0.01, 0.01, 0, 5, false, 2, false)
-                    .InitWith(s => s.WithInfo(Locale.AimDynamicMinAreaTooltip))
-                    .BindTo(() => Profile!.DynamicMinAreaPct);
-                TunePanel.AddSlider(Locale.AimDynamicMaxArea, "%", 0.1, 0.1, 0.1, 50, false, 1, false)
-                    .InitWith(s => s.WithInfo(Locale.AimDynamicMaxAreaTooltip))
-                    .BindTo(() => Profile!.DynamicMaxAreaPct);
-            }
-            TunePanel.AddSlider(Locale.AimAdditionalOffsetX, Locale.Pixels, 1, 1, -100, 100, false, 0, false)
-                .InitWith(s => s.WithInfo(Locale.AimAdditionalOffsetTooltip))
-                .BindTo(() => Profile!.AdditionalOffsetX);
-            TunePanel.AddSlider(Locale.AimAdditionalOffsetY, Locale.Pixels, 1, 1, -100, 100, false, 0, false)
-                .InitWith(s => s.WithInfo(Locale.AimAdditionalOffsetTooltip))
-                .BindTo(() => Profile!.AdditionalOffsetY);
-            _buildingTunePanel = true;
-            TunePanel.AddDropdown(Locale.AimPoseTarget, Profile!.PoseTarget,
-                v => { if (!_buildingTunePanel) Profile!.PoseTarget = v; }, d => d.WithInfo(Locale.AimPoseTargetTooltip));
-            if (Profile!.PoseTarget != PoseAimTarget.Off)
-            {
-                TunePanel.AddSlider(Locale.AimKeypointConfidence, Locale.Amount, 0.05, 0.05, 0, 1, false, 2, false)
-                    .InitWith(s => s.WithInfo(Locale.AimKeypointConfidenceTooltip))
-                    .BindTo(() => Profile!.KeypointMinConfidence);
-            }
-
-            // Which enemy first: an optional target rule, written by hand, from a preset or from a description.
-            TunePanel.AddToggle(Locale.AimUseTargetRule, t => t.WithInfo(Locale.AimUseTargetRuleTooltip))
-                .BindTo(() => Profile!.UseTargetRule);
-            var ruleEditor = new RuleEditor(PowerAim.AI.Rules.RuleKind.AimScore) { Margin = new Thickness(0, 0, 0, 8) };
-            ruleEditor.SetBinding(RuleEditor.RuleProperty, new System.Windows.Data.Binding(nameof(AimProfile.TargetRule)) { Source = Profile, Mode = System.Windows.Data.BindingMode.TwoWay });
-            ruleEditor.SetBinding(RuleEditor.DescriptionProperty, new System.Windows.Data.Binding(nameof(AimProfile.TargetRuleDescription)) { Source = Profile, Mode = System.Windows.Data.BindingMode.TwoWay });
-            ruleEditor.SetBinding(IsEnabledProperty, new System.Windows.Data.Binding(nameof(AimProfile.UseTargetRule)) { Source = Profile });
-            TunePanel.Children.Add(ruleEditor);
+            BuildTargetPanel();
             }
             finally
             {
@@ -380,11 +345,125 @@ namespace PowerAim.UI.UILibrary
         }
 
         /// <summary>Greys a setting out while the current mode ignores it; its explanation stays reachable.</summary>
-        private static void Dim(FrameworkElement control, bool ignored)
+        private static T Dim<T>(T control, bool ignored) where T : FrameworkElement
         {
-            if (!ignored) return;
+            if (!ignored) return control;
             control.IsEnabled = false;
             control.Opacity = 0.4;
+            return control;
+        }
+
+        private System.Windows.Controls.TextBlock? _aimPointStatus;
+
+        /// <summary>
+        ///     Everything about the target in one card: what counts as one (confidence, classes, which first),
+        ///     and where inside it the aim goes. A status text says in words what applies with these settings
+        ///     and the loaded model; what the chosen aim point does not use is greyed out.
+        /// </summary>
+        private void BuildTargetPanel()
+        {
+            TargetPanel.Children.Clear();
+            var plan = AimPointPlan.Of(Profile!, ModelKeypoints);
+
+            // ---- what counts as a target
+            TargetPanel.Children.Add(Caption(Locale.AimTargetWhat));
+            TargetPanel.AddSlider(Locale.AIMinimumConfidence, $"{Locale.PercentSign} {Locale.Confidence}", 1, 1, 1, 100)
+                .InitWith(s => s.WithInfo(Locale.AimMinConfidenceInfo))
+                .BindTo(() => Profile!.MinConfidence);
+            TargetPanel.AddButton(Locale.AimClassRules, b => b.WithInfo(Locale.AimClassRulesTooltip)).Reader.Click += (_, _) =>
+            {
+                PowerAim.UI.Visuality.ClassRulesDialog.ShowFor(Profile!, Window.GetWindow(this));
+                UpdateAimPointStatus(); // a class anchor may have been set or removed
+            };
+            // Which enemy first: an optional target rule, written by hand, from a preset or from a description.
+            TargetPanel.AddToggle(Locale.AimUseTargetRule, t => t.WithInfo(Locale.AimUseTargetRuleTooltip))
+                .BindTo(() => Profile!.UseTargetRule);
+            if (Profile!.UseTargetRule) // the editor is large: only there while the rule is used
+            {
+                var ruleEditor = new RuleEditor(PowerAim.AI.Rules.RuleKind.AimScore) { Margin = new Thickness(0, 0, 0, 8) };
+                ruleEditor.SetBinding(RuleEditor.RuleProperty, new System.Windows.Data.Binding(nameof(AimProfile.TargetRule)) { Source = Profile, Mode = System.Windows.Data.BindingMode.TwoWay });
+                ruleEditor.SetBinding(RuleEditor.DescriptionProperty, new System.Windows.Data.Binding(nameof(AimProfile.TargetRuleDescription)) { Source = Profile, Mode = System.Windows.Data.BindingMode.TwoWay });
+                TargetPanel.Children.Add(ruleEditor);
+            }
+
+            // ---- where inside the target
+            TargetPanel.Children.Add(Caption(Locale.AimTargetWhere));
+            _aimPointStatus = new System.Windows.Controls.TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 0, 4, 10) };
+            _aimPointStatus.SetResourceReference(StyleProperty, "FluentBody");
+            TargetPanel.Children.Add(_aimPointStatus);
+            UpdateAimPointStatus();
+
+            bool was = _buildingTunePanel;
+            _buildingTunePanel = true; // the dropdown reports its start value while it is being filled
+            TargetPanel.AddDropdown(Locale.AimPointSource, Profile!.PoseTarget, Enum.GetValues<PoseAimTarget>(),
+                v => { if (!_buildingTunePanel) Profile!.PoseTarget = v; }, d => d.WithInfo(Locale.AimPointSourceInfo),
+                v => v switch
+                {
+                    PoseAimTarget.Head => Locale.AimPointSourcePoseHead,
+                    PoseAimTarget.Chest => Locale.AimPointSourcePoseChest,
+                    _ => Locale.AimPointSourceRegion,
+                });
+            _buildingTunePanel = was;
+
+            // The aim region and what works on it: not used while body points decide.
+            Dim(TargetPanel.AddButton(Locale.EditAimRegion, b => b.WithInfo(Locale.EditAimRegionInfo)), plan.Pose)
+                .Reader.Click += EditRegion_Click;
+            Dim(TargetPanel.AddToggle(Locale.RandomAimPoint, t => t.WithInfo(Locale.RandomAimPointTooltip)), plan.Pose)
+                .BindTo(() => Profile!.RandomAimPoint);
+            TargetPanel.AddColorChanger(Locale.EspAreaColor).WithInfo(Locale.EspAreaColorInfo).BindTo(() => Profile!.AreaColor);
+            Dim(TargetPanel.AddToggle(Locale.AimDynamicOffset, t => t.WithInfo(Locale.AimDynamicOffsetTooltip)), plan.Pose)
+                .BindTo(() => Profile!.DynamicOffset);
+            if (Profile!.DynamicOffset)
+            {
+                Dim(TargetPanel.AddSlider(Locale.AimDynamicMinArea, "%", 0.01, 0.01, 0, 5, false, 2, false)
+                    .InitWith(s => s.WithInfo(Locale.AimDynamicMinAreaTooltip)), plan.Pose)
+                    .BindTo(() => Profile!.DynamicMinAreaPct);
+                Dim(TargetPanel.AddSlider(Locale.AimDynamicMaxArea, "%", 0.1, 0.1, 0.1, 50, false, 1, false)
+                    .InitWith(s => s.WithInfo(Locale.AimDynamicMaxAreaTooltip)), plan.Pose)
+                    .BindTo(() => Profile!.DynamicMaxAreaPct);
+            }
+
+            // Body points: only with a pose target, and only when the model delivers them.
+            if (Profile!.PoseTarget != PoseAimTarget.Off)
+                Dim(TargetPanel.AddSlider(Locale.AimKeypointConfidence, Locale.Amount, 0.05, 0.05, 0, 1, false, 2, false)
+                    .InitWith(s => s.WithInfo(Locale.AimKeypointConfidenceTooltip)), plan.PoseWithoutKeypoints)
+                    .BindTo(() => Profile!.KeypointMinConfidence);
+
+            // Added last, whatever decided the point.
+            TargetPanel.AddSlider(Locale.AimAdditionalOffsetX, Locale.Pixels, 1, 1, -100, 100, false, 0, false)
+                .InitWith(s => s.WithInfo(Locale.AimAdditionalOffsetTooltip))
+                .BindTo(() => Profile!.AdditionalOffsetX);
+            TargetPanel.AddSlider(Locale.AimAdditionalOffsetY, Locale.Pixels, 1, 1, -100, 100, false, 0, false)
+                .InitWith(s => s.WithInfo(Locale.AimAdditionalOffsetTooltip))
+                .BindTo(() => Profile!.AdditionalOffsetY);
+        }
+
+        // Body points of the loaded model; 0 without a model or with one that is not a pose model.
+        private static int ModelKeypoints => (FileManager.AIManager?.PredictionLogic as PredictionLogic)?.KeypointCount ?? 0;
+
+        private static System.Windows.Controls.TextBlock Caption(string text)
+        {
+            var caption = new System.Windows.Controls.TextBlock { Text = text, Margin = new Thickness(4, 8, 0, 6) };
+            caption.SetResourceReference(StyleProperty, "FluentCaption");
+            return caption;
+        }
+
+        /// <summary>Says in words where this profile aims with its settings and the loaded model.</summary>
+        private void UpdateAimPointStatus()
+        {
+            if (_aimPointStatus == null || Profile == null) return;
+            var plan = AimPointPlan.Of(Profile, ModelKeypoints);
+            var lines = new List<string>
+            {
+                plan.Pose ? (Profile.PoseTarget == PoseAimTarget.Head ? Locale.AimPointNowPoseHead : Locale.AimPointNowPoseChest)
+                : plan.Random ? Locale.AimPointNowRandom
+                : Locale.AimPointNowRegion,
+            };
+            if (plan.PoseWithoutKeypoints) lines.Add(Locale.AimPointNoKeypoints);
+            if (plan.AnchorClasses.Count > 0) lines.Add(string.Format(Locale.AimPointAnchors, string.Join(", ", plan.AnchorClasses)));
+            if (plan.DynamicOffset) lines.Add(Locale.AimPointDynamic);
+            if (plan.HasAdditionalOffset) lines.Add(string.Format(Locale.AimPointOffset, Profile.AdditionalOffsetX, Profile.AdditionalOffsetY));
+            _aimPointStatus.Text = string.Join("\n", lines);
         }
 
         private static string SmoothingLabel(AimSmoothingMode mode) => mode switch

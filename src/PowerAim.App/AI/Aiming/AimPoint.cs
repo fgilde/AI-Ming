@@ -65,6 +65,9 @@ public static class AimPoint
 {
     private const int Nose = 0, LeftEye = 1, RightEye = 2, LeftShoulder = 5, RightShoulder = 6;
 
+    /// <summary>A detection needs at least this many body points for a pose target to apply.</summary>
+    public const int PoseKeypoints = RightShoulder + 1;
+
     /// <summary>
     ///     Priority: pose keypoints (when enabled and present) → the class anchor → the aim region at
     ///     <paramref name="fracX"/>/<paramref name="fracY"/>. The dynamic offset scales the vertical
@@ -77,7 +80,7 @@ public static class AimPoint
         double cy = box.Y + box.Height / 2.0;
         double x, y;
 
-        if (o.Pose != PoseAimTarget.Off && keypoints is { Length: > RightShoulder })
+        if (o.Pose != PoseAimTarget.Off && keypoints is { Length: >= PoseKeypoints })
         {
             (x, y) = PosePoint(box, keypoints, o.Pose, o.KeypointMinConfidence, modelSize);
         }

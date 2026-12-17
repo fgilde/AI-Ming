@@ -913,11 +913,6 @@ public partial class MainWindow
         {
             case nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind):
                 AppConfig.Current.SliderSettings.OnPropertyChanged(nameof(AppConfig.Current.SliderSettings.ActualFovSize));
-                if (FOV.Instance is not null)
-                {
-                    Animator.WidthShift(TimeSpan.FromMilliseconds(500), FOV.Instance.Circle, FOV.Instance.Circle.ActualWidth, AppConfig.Current.SliderSettings.FOVSize);
-                    Animator.HeightShift(TimeSpan.FromMilliseconds(500), FOV.Instance.Circle, FOV.Instance.Circle.ActualHeight, AppConfig.Current.SliderSettings.FOVSize);
-                }
                 break;
         }
     }
@@ -953,11 +948,6 @@ public partial class MainWindow
 
             case nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind):
                 AppConfig.Current.SliderSettings.OnPropertyChanged(nameof(AppConfig.Current.SliderSettings.ActualFovSize));
-                if (FOV.Instance is not null)
-                {
-                    Animator.WidthShift(TimeSpan.FromMilliseconds(500), FOV.Instance.Circle, FOV.Instance.Circle.ActualWidth, AppConfig.Current.SliderSettings.ActualFovSize);
-                    Animator.HeightShift(TimeSpan.FromMilliseconds(500), FOV.Instance.Circle, FOV.Instance.Circle.ActualHeight, AppConfig.Current.SliderSettings.ActualFovSize);
-                }
 
                 break;
 

@@ -315,6 +315,7 @@ public class AppConfig : BaseSettings
             {
                 SaveLastConfigPath(path);
                 string json = LegacyInputBindingMigration.Migrate(File.ReadAllText(path));
+                json = LegacyInputBindingMigration.MigrateTriggerMinimums(json);
 
                 try
                 {
@@ -363,6 +364,7 @@ public class AppConfig : BaseSettings
         // Seed a Default aim profile from the live aim settings on first load under the profile
         // schema, and repair a dangling/empty active id. Idempotent.
         Current.AimSettings?.MigrateLegacyIfNeeded();
+        Current.MigrateGlobalConfidence();
 
         Current.MigrateDecisionModels();
 
@@ -417,6 +419,22 @@ public class AppConfig : BaseSettings
     }
 
     /// <summary>
+    ///     The minimum confidence was one global value; now every aim profile, every trigger and the ESP have
+    ///     their own. A config that still carries the global value hands it to all of them, so it behaves as
+    ///     before. Idempotent: the global value is cleared and not written back.
+    /// </summary>
+    internal void MigrateGlobalConfidence()
+    {
+        if (SliderSettings is not { LegacyAIMinimumConfidence: { } confidence } sliders) return;
+        sliders.LegacyAIMinimumConfidence = null;
+        sliders.ESPMinimumConfidence = confidence;
+        if (AimSettings?.Profiles != null)
+            foreach (var profile in AimSettings.Profiles) profile.MinConfidence = confidence;
+        if (Triggers != null)
+            foreach (var trigger in Triggers) trigger.MinConfidence = confidence;
+    }
+
+    /// <summary>
     ///     Re-seeds any built-in decision model missing from the saved list and gives legacy Ollama profiles
     ///     a list entry for the vision model they name. Idempotent.
     /// </summary>
@@ -448,7 +466,7 @@ public class AppConfig : BaseSettings
         File.WriteAllText(file, path);
     }
 
-    private static string AppSettingsPath()
+    internal static string AppSettingsPath()
     {
         var folderPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AI-M");
         Directory.CreateDirectory(folderPath);

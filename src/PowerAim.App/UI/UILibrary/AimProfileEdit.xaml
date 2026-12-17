@@ -101,6 +101,29 @@
             </StackPanel>
         </Border>
 
+        <!-- ====== Target and aim point: what counts as a target, and where inside it the aim goes ====== -->
+        <Border Style="{StaticResource FluentCard}">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource SectionIcon}">
+                        <TextBlock Text="&#xE7B3;" Style="{StaticResource SectionIconGlyph}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource SectionTitleBig}"
+                                   Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AimEditSecTarget'}" />
+                        <TextBlock Style="{StaticResource SectionSubtitle}"
+                                   Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AimEditSecTargetSub'}" />
+                    </StackPanel>
+                </Grid>
+                <!-- Built in code-behind (BuildTargetPanel). -->
+                <StackPanel x:Name="TargetPanel" />
+            </StackPanel>
+        </Border>
+
         <!-- ====== Feel (preset + tuning) ====== -->
         <Border Style="{StaticResource FluentCard}">
             <StackPanel>
@@ -129,37 +152,6 @@
 
                 <!-- Tuning controls built in code-behind (reuse AddSlider/AddToggle/AddDropdown + BindTo). -->
                 <StackPanel x:Name="TunePanel" Margin="0,4,0,0" />
-            </StackPanel>
-        </Border>
-
-        <!-- ====== Aim region (+ random aim point, which picks a point inside the region) ====== -->
-        <Border Style="{StaticResource FluentCard}">
-            <StackPanel>
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource SectionIcon}">
-                        <TextBlock Text="&#xE7B3;" Style="{StaticResource SectionIconGlyph}" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock ext:Info.Key="EditAimRegionInfo" Style="{StaticResource SectionTitleBig}"
-                                   Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='UseAimRegion'}" />
-                        <TextBlock Style="{StaticResource SectionSubtitle}"
-                                   Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AimEditSecRegionSub'}" />
-                    </StackPanel>
-                    <Button ext:Info.Key="EditAimRegionInfo" Grid.Column="2" x:Name="EditRegionButton" VerticalAlignment="Center"
-                            Padding="12,4,12,4" MinHeight="28"
-                            Style="{DynamicResource FluentStandardButton}"
-                            Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='EditAimRegion'}"
-                            Click="EditRegion_Click" />
-                </Grid>
-                <local:AToggle Background="Transparent" BorderBrush="Transparent"
-                               Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='RandomAimPoint'}"
-                               ext:Info.Key="RandomAimPointTooltip"
-                               Checked="{Binding Profile.RandomAimPoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </Border>
 

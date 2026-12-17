@@ -44,7 +44,6 @@ Disabling **Hide UI from Capture** is irreversible during the session. PowerAim 
 |:--------|:-------------|:--------|
 | **Collect Data While Playing** | Saves capture frames as JPEGs to `bin\images\` during play (throttled to ~2/sec). See [Training Your Own]({{ '/models/training-your-own#in-app-training-data-capture' | relative_url }}). | Off |
 | **Auto Label Data** | Also writes a YOLO `.txt` label file to `bin\labels\` for each captured frame, from the current model's detections | Off |
-| **AI Minimum Confidence** | Drop detections below this confidence threshold (1–100%) | 45% |
 | **Ensure Capture Process Foreground** | Pause AI loop unless the capture target is the foreground window | Off |
 | **Show Captured Area** | Draw a border around the captured region | On |
 | **Captured Area Border Color** | Color of that border | Accent |
@@ -54,8 +53,6 @@ Disabling **Hide UI from Capture** is irreversible during the session. PowerAim 
 | Setting | What it does | Default |
 |:--------|:-------------|:--------|
 | **Mouse Movement Method** | MouseEvent / SendInput / LG HUB / Razer / ddxoft. See [Mouse Input Methods]({{ '/features/mouse-input-methods' | relative_url }}). | MouseEvent |
-| **Gamepad Minimum LT** | LT pull (0–1) below which the trigger is treated as released | 0.7 |
-| **Gamepad Minimum RT** | RT pull (0–1) below which the trigger is treated as released | 0.7 |
 | **Fire Max Delay** | Maximum seconds to wait after the fire impulse before considering it stuck. 0 = wait forever. | 0.1 |
 | **X-Axis Percentage Adjustment** | Use percentage-based X offset (in addition to pixel offset) | Off |
 | **Y-Axis Percentage Adjustment** | Same for Y | On |

@@ -35,11 +35,20 @@ public class SliderSettings : BaseSettings
 
     public string SuggestedModel { get; set => SetField(ref field, value); } = "";
 
-    public double ActualFovSize =>
+    /// <summary>
+    ///     The FOV that is in effect right now. It depends on the settings and the live key state only — never on
+    ///     the FOV ring, which is a display (<see cref="ToggleState.FOV"/>).
+    /// </summary>
+    public double ActualFovSize => DynamicFovHeld ? DynamicFOVSize : FOVSize;
+
+    /// <summary>
+    ///     Dynamic FOV is on and its key is down. Asked from the binding itself, like the aim and fire keys: the
+    ///     id-based state exists only for bindings a settings row has registered, and a trigger with a press
+    ///     range is only right by its live value.
+    /// </summary>
+    public static bool DynamicFovHeld =>
         AppConfig.Current.ToggleState.DynamicFOV &&
-        InputBindingManager.IsHoldingBinding(nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind))
-            ? DynamicFOVSize
-            : FOVSize;
+        InputBindingManager.IsHoldingBinding(AppConfig.Current.BindingSettings.DynamicFOVKeybind);
 
     public double FOVSize { get; set => SetField(ref field, value); } = 640;
 
@@ -65,7 +74,17 @@ public class SliderSettings : BaseSettings
 
     public double FirePressDelay { get; set => SetField(ref field, value); } = 0.1;
 
-    public double AIMinimumConfidence { get; set => SetField(ref field, value); } = 45;
+    /// <summary>
+    ///     The removed global minimum confidence, read from older configs only: every aim profile, every trigger
+    ///     and the ESP have their own value now. <see cref="AppConfig.MigrateGlobalConfidence"/> hands it to all
+    ///     of them and clears it, and it is not written back while empty.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("AIMinimumConfidence")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? LegacyAIMinimumConfidence { get; set; }
+
+    /// <summary>Boxes, tracers and labels are drawn for detections with at least this confidence (percent).</summary>
+    public double ESPMinimumConfidence { get; set => SetField(ref field, Math.Clamp(value, 1, 100)); } = AI.DetectionConfidence.Default;
 
     public float MagnificationStepFactor { get; set => SetField(ref field, value); } = 0.5f;
 
@@ -81,10 +100,6 @@ public class SliderSettings : BaseSettings
 
     /// <summary>Seconds between Anti-AFK nudges while the Anti-AFK tool is active.</summary>
     public double AntiAfkIntervalSeconds { get; set => SetField(ref field, value); } = 45;
-
-    public double GamepadMinimumLT { get; set => SetField(ref field, value); } = 0.7;
-
-    public double GamepadMinimumRT { get; set => SetField(ref field, value); } = 0.7;
 
     public int AIConfidenceFontSize { get; set => SetField(ref field, value); } = 20;
 

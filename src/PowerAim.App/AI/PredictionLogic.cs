@@ -60,6 +60,9 @@ public class PredictionLogic : IPredictionLogic, IDisposable
     /// <summary>True when model output is [1, N, C] (ultralytics export) instead of [1, C, N].</summary>
     private bool _outputTransposed;
     private OutputFormat _outputFormat = new(ModelOutputKind.YoloV8Raw, 1, 0, 0);
+
+    /// <summary>Body points per detection of this model; 0 for a model that is not a pose model.</summary>
+    public int KeypointCount => _outputFormat.KeypointCount;
     private readonly Dictionary<int, string> _modelClasses = new() { { 0, "Enemy" } };
 
     public OnnxExecutionProvider ExecutionProvider { get; private set; }
@@ -720,7 +723,8 @@ public class PredictionLogic : IPredictionLogic, IDisposable
             float fovMinY = 0f;
             float fovMaxY = _imageSize;
 
-            float minConfidence = (float)AppConfig.Current.SliderSettings.AIMinimumConfidence / 100.0f;
+            // The lowest value a consumer that is on asks for; aim, triggers and ESP each apply their own after.
+            float minConfidence = (float)(DetectionConfidence.Floor(AppConfig.Current) / 100.0);
             IReadOnlyCollection<int>? allowedClassIds = ResolveAllowedClassIds();
             IReadOnlyList<DetectionMaskRegion>? ignoreRegions = ResolveIgnoreRegions();
 

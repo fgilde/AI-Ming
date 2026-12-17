@@ -218,10 +218,8 @@ public class GamepadReader : IXInputGamepadReader, IGamepadStateSource
         CheckTriggerState(newState.Gamepad.RightTrigger, State.Gamepad.RightTrigger, "RT");
         CheckTriggerState(newState.Gamepad.LeftTrigger, State.Gamepad.LeftTrigger, "LT");
 
-        CheckStickState(newState.Gamepad.RightThumbX, State.Gamepad.RightThumbX, "RSX");
-        CheckStickState(newState.Gamepad.RightThumbY, State.Gamepad.RightThumbY, "RSY");
-        CheckStickState(newState.Gamepad.LeftThumbX, State.Gamepad.LeftThumbX, "LSX");
-        CheckStickState(newState.Gamepad.LeftThumbY, State.Gamepad.LeftThumbY, "LSY");
+        // Stick moves raise no event: the only listener (the binding manager) drops them, and at 250 Hz
+        // they were up to 1000 posts a second to the UI thread, which also serves the keyboard and mouse hooks.
 
         State = newState;
     }
@@ -243,17 +241,9 @@ public class GamepadReader : IXInputGamepadReader, IGamepadStateSource
         if (newState != oldState)
         {
             var value = newState / 255.0f;
-            var minValue = triggerName == "LT" ? AppConfig.Current.SliderSettings.GamepadMinimumLT : AppConfig.Current.SliderSettings.GamepadMinimumRT;
-            var isPressed = value >= minValue;
+            // A binding with a press range of its own reads the value instead of this pressed state.
+            var isPressed = value >= LegacyInputBindingMigration.TriggerPressedFrom;
             InvokeEvent(new GamepadEventArgs { Button = triggerName, IsPressed = isPressed, Value = value });
-        }
-    }
-
-    private void CheckStickState(short newState, short oldState, string stickName)
-    {
-        if (newState != oldState)
-        {
-            InvokeEvent(new GamepadEventArgs { Button = stickName, Value = newState, IsStickEvent = true });
         }
     }
 

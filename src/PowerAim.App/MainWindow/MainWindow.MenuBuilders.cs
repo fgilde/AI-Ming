@@ -275,23 +275,26 @@ public partial class MainWindow
         #region FOV Config
 
         FOVConfig.AddTitle(Locale.FOVConfig, true);
-        FOVConfig.AddToggleWithKeyBind(Locale.FOV, nameof(Locale.FOV), BindingManager).WithInfo(Locale.FOVInfo).BindTo(() => AppConfig.Current.ToggleState.FOV).BindActiveStateColor(FOVConfig);
-        FOVConfig.AddToggleWithKeyBind(Locale.DynamicFOV, nameof(Locale.DynamicFOV), BindingManager).WithInfo(Locale.DynamicFOVInfo).BindTo(() => AppConfig.Current.ToggleState.DynamicFOV);
-        FOVConfig.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind), () => keybind.DynamicFOVKeybind, BindingManager).WithInfo(Locale.DynamicFOVKeybindInfo);
-        FOVConfig.AddColorChanger(Locale.FOVColor).WithInfo(Locale.FOVColorInfo).BindTo(() => AppConfig.Current.ColorState.FOVColor);
 
-        // FOV now sizes the captured screen region itself (PredictionLogic downscales it to the
-        // model input before inference), so its ceiling is the screen, not the model resolution.
-        // Cap at the primary screen's smaller dimension so the centered capture box always fits.
+        // What WORKS: the area that is captured and searched, and its second size while a key is held. It always
+        // applies, so this card has no master switch and no "active" colour.
+        // FOV sizes the captured screen region itself (PredictionLogic downscales it to the model input before
+        // inference), so its ceiling is the screen, not the model resolution. Cap at the primary screen's
+        // smaller dimension so the centered capture box always fits.
         var primaryBounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
                             ?? new System.Drawing.Rectangle(0, 0, 1920, 1080);
         int fovMax = Math.Max(10, Math.Min(primaryBounds.Width, primaryBounds.Height));
-        var fovSizeSlider = FOVConfig.AddSlider(Locale.FOVSize, Locale.Size, 1, 1, 10, fovMax).WithInfo(Locale.FOVSizeInfo);
-        fovSizeSlider.BindTo(() => AppConfig.Current.SliderSettings.FOVSize);
-        var dynFovSizeSlider = FOVConfig.AddSlider(Locale.DynamicFOVSize, Locale.Size, 1, 1, 10, fovMax).WithInfo(Locale.DynamicFOVSizeInfo);
-        dynFovSizeSlider.BindTo(() => AppConfig.Current.SliderSettings.DynamicFOVSize);
-        // FOV max is screen-based and constant now (FOV sizes the capture region, not an inner
-        // crop of the model input), so it no longer needs to re-cap when ImageSize changes.
+        FOVConfig.AddSlider(Locale.FOVSize, Locale.Size, 1, 1, 10, fovMax).WithInfo(Locale.FOVSizeInfo)
+            .BindTo(() => AppConfig.Current.SliderSettings.FOVSize);
+        FOVConfig.AddToggleWithKeyBind(Locale.DynamicFOV, nameof(Locale.DynamicFOV), BindingManager).WithInfo(Locale.DynamicFOVInfo).BindTo(() => AppConfig.Current.ToggleState.DynamicFOV);
+        FOVConfig.AddKeyChanger(nameof(AppConfig.Current.BindingSettings.DynamicFOVKeybind), () => keybind.DynamicFOVKeybind, BindingManager).WithInfo(Locale.DynamicFOVKeybindInfo);
+        FOVConfig.AddSlider(Locale.DynamicFOVSize, Locale.Size, 1, 1, 10, fovMax).WithInfo(Locale.DynamicFOVSizeInfo)
+            .BindTo(() => AppConfig.Current.SliderSettings.DynamicFOVSize);
+
+        // What is SHOWN: the ring is a display of the area above and changes nothing about it. The switch keeps
+        // its old id and setting (ToggleState.FOV), so stored hotkeys and configs still fit.
+        FOVConfig.AddToggleWithKeyBind(Locale.ShowFovRing, nameof(Locale.FOV), BindingManager).WithInfo(Locale.FOVInfo).BindTo(() => AppConfig.Current.ToggleState.FOV);
+        FOVConfig.AddColorChanger(Locale.FOVColor).WithInfo(Locale.FOVColorInfo).BindTo(() => AppConfig.Current.ColorState.FOVColor);
 
         FOVConfig.AddSeparator();
         FOVConfig.Visibility = GetVisibilityFor(nameof(FOVConfig));
@@ -302,7 +305,9 @@ public partial class MainWindow
 
         ESPConfig.AddTitle(Locale.ESPConfig, true);
         ESPConfig.AddToggleWithKeyBind(Locale.ShowDetectedPlayer, nameof(Locale.ShowDetectedPlayer), BindingManager).WithInfo(Locale.ShowDetectedPlayerInfo).BindTo(() => AppConfig.Current.ToggleState.ShowDetectedPlayer).BindActiveStateColor(ESPConfig);
+        ESPConfig.AddSlider(Locale.AIMinimumConfidence, $"{Locale.PercentSign} {Locale.Confidence}", 1, 1, 1, 100).WithInfo(Locale.EspMinConfidenceInfo).BindTo(() => AppConfig.Current.SliderSettings.ESPMinimumConfidence);
         ESPConfig.AddToggleWithKeyBind(Locale.ShowTriggerHeadArea, nameof(Locale.ShowTriggerHeadArea), BindingManager).WithInfo(Locale.ShowTriggerHeadAreaInfo).BindTo(() => AppConfig.Current.ToggleState.ShowTriggerHeadArea);
+        ESPConfig.AddToggleWithKeyBind(Locale.ShowAimArea, nameof(Locale.ShowAimArea), BindingManager).WithInfo(Locale.ShowAimAreaInfo).BindTo(() => AppConfig.Current.ToggleState.ShowAimArea);
         ESPConfig.AddToggleWithKeyBind(Locale.ShowAIConfidence, nameof(Locale.ShowAIConfidence), BindingManager).WithInfo(Locale.ShowAIConfidenceInfo).BindTo(() => AppConfig.Current.ToggleState.ShowAIConfidence);
         ESPConfig.AddToggleWithKeyBind(Locale.ShowTracers, nameof(Locale.ShowTracers), BindingManager).WithInfo(Locale.ShowTracersInfo).BindTo(() => AppConfig.Current.ToggleState.ShowTracers);
         ESPConfig.AddToggleWithKeyBind(Locale.ShowPredictedAim, nameof(Locale.ShowPredictedAim), BindingManager,
@@ -1125,18 +1130,6 @@ public partial class MainWindow
         CaptureSettings.AddToggle(Locale.AutoLabelData).WithInfo(Locale.AutoLabelDataInfo).BindTo(() => AppConfig.Current.ToggleState.AutoLabelData);
 
 
-        CaptureSettings.AddSlider(Locale.AIMinimumConfidence, $"{Locale.PercentSign} {Locale.Confidence}", 1, 1, 1, 100).WithInfo(Locale.AIMinimumConfidenceInfo).BindTo(() => AppConfig.Current.SliderSettings.AIMinimumConfidence).Slider.PreviewMouseLeftButtonUp += (sender, e) =>
-        {
-            switch (AppConfig.Current.SliderSettings.AIMinimumConfidence)
-            {
-                case >= 95:
-                    new NoticeBar(Locale.MaxConfidenceWarning, 10000).Show();
-                    break;
-                case <= 35:
-                    new NoticeBar(Locale.MinConfidenceWarning, 10000).Show();
-                    break;
-            }
-        };
         CaptureSettings.AddToggleWithKeyBind(Locale.EnsureCapturedProcessForeground, nameof(Locale.EnsureCapturedProcessForeground), BindingManager).WithInfo(Locale.EnsureCaptureForegroundInfo).BindTo(() => AppConfig.Current.ToggleState.EnsureCaptureForeground);
         CaptureSettings.AddToggleWithKeyBind(Locale.ShowCapturedArea, nameof(Locale.ShowCapturedArea), BindingManager).WithInfo(Locale.ShowCapturedAreaInfo).BindTo(() => AppConfig.Current.ToggleState.ShowCapturedArea);
         CaptureSettings.AddColorChanger(Locale.CapturedAreaBorderColor).WithInfo(Locale.CapturedAreaBorderColorInfo).BindTo(() => AppConfig.Current.ColorState.CapturedAreaBorderColor);
@@ -1184,9 +1177,6 @@ public partial class MainWindow
                     AppConfig.Current.DropdownState.GamepadSendMode.ToDescriptionString());
         };
         refreshGamepadHint();
-
-        InputSettings.AddSlider(Locale.GamepadMinimumLT, "LT", 0.1, 0.1, 0.1, 1).WithInfo(Locale.GamepadMinimumLTInfo).BindTo(() => AppConfig.Current.SliderSettings.GamepadMinimumLT);
-        InputSettings.AddSlider(Locale.GamepadMinimumRT, "RT", 0.1, 0.1, 0.1, 1).WithInfo(Locale.GamepadMinimumRTInfo).BindTo(() => AppConfig.Current.SliderSettings.GamepadMinimumRT);
 
         InputSettings.AddCredit(Locale.FireMaxDelay, Locale.FireDelayInfo.FormatWith(Environment.NewLine));
         InputSettings.AddSlider(Locale.FireMaxDelay, Locale.Seconds, 0.01, 0.1, 0.00, 2).WithInfo(Locale.FireMaxDelayInfo).BindTo(() => AppConfig.Current.SliderSettings.FirePressDelay);

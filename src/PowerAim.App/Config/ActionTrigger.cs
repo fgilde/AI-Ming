@@ -112,6 +112,20 @@ public class ActionTrigger : EditableNotificationObject
         set => SetProperty(ref field, value);
     } = true;
 
+    /// <summary>The colour the ESP outlines this trigger's areas in.</summary>
+    public System.Windows.Media.Color AreaColor
+    {
+        get;
+        set => SetProperty(ref field, value);
+    } = AI.EspAreas.TriggerDefault;
+
+    /// <summary>This trigger reacts only to detections with at least this confidence (percent).</summary>
+    public double MinConfidence
+    {
+        get;
+        set => SetProperty(ref field, Math.Clamp(value, 1, 100));
+    } = AI.DetectionConfidence.Default;
+
     /// <summary>
     /// Name of your trigger
     /// </summary>

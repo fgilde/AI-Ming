@@ -79,6 +79,16 @@ namespace PowerAim.UI.UILibrary
 
             BuildRulePanel();
 
+            ConfidencePanel.AddSlider(Locale.AIMinimumConfidence, $"{Locale.PercentSign} {Locale.Confidence}", 1, 1, 1, 100).InitWith(slider =>
+            {
+                slider.BorderBrush = slider.Background = Brushes.Transparent;
+                slider.WithInfo(Locale.TriggerMinConfidenceInfo);
+            }).BindTo(() => Trigger.MinConfidence);
+
+            // The colour the ESP outlines this trigger's areas in ("Show trigger areas").
+            ConfidencePanel.AddColorChanger(Locale.EspAreaColor).InitWith(c => c.BorderBrush = c.Background = Brushes.Transparent)
+                .WithInfo(Locale.EspAreaColorInfo).BindTo(() => Trigger.AreaColor);
+
             TimeSettings.AddSlider(Locale.AutoTriggerDelay, Locale.Seconds, 0.01, 0.1, 0.00, 5).InitWith(slider =>
             {
                 slider.BorderBrush = slider.Background = Brushes.Transparent;

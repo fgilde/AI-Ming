@@ -127,6 +127,38 @@ function Invoke-CodeSigning {
 # `dotnet publish` from the solution root. The solution-wide publish picks up Core.csproj too,
 # which is a library — `PublishSingleFile=true` on a library produces error NETSDK1099 and
 # pollutes the build output. Targeting projects explicitly is the supported approach.
+# The Loupedeck plugin for the app's remote control, as the package its "Install Loupedeck plugin" button opens.
+# Building it needs the Loupedeck software on this machine (it provides PluginApi.dll); without it the release
+# is built without the plugin and the button says so.
+function Add-LoupedeckPlugin {
+    param([string]$publishDir)
+
+    $pluginRoot = Join-Path $repoRoot "integrations\loupedeck"
+    if (-not (Test-Path (Join-Path $env:ProgramFiles "Logi\LogiPluginService\PluginApi.dll"))) {
+        Write-Host "WARN: Loupedeck software not found, release is built without the Loupedeck plugin."
+        return
+    }
+    dotnet build (Join-Path $pluginRoot "PowerAimPlugin.csproj") -c Release -v q -nologo
+    if ($LASTEXITCODE -ne 0) { throw "Loupedeck plugin build failed" }
+
+    # A plugin package is a zip of metadata\ and bin\.
+    $target = Join-Path $publishDir "integrations"
+    New-Item -ItemType Directory -Force $target | Out-Null
+    $package = Join-Path $target "PowerAim.lplug4"
+    if (Test-Path $package) { Remove-Item $package -Force }
+    # Entry names are written by hand: Windows PowerShell would zip a folder with backslashes in them.
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $source = Join-Path $pluginRoot "bin\Release"
+    $zip = [System.IO.Compression.ZipFile]::Open($package, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in Get-ChildItem $source -Recurse -File) {
+            $entry = $file.FullName.Substring($source.Length + 1).Replace('\', '/')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry)
+        }
+    } finally { $zip.Dispose() }
+    Write-Host "OK: Loupedeck plugin -> $package"
+}
+
 function Build-ProjectWithCuda {
     param(
         [bool]$isCuda,
@@ -147,7 +179,7 @@ function Build-ProjectWithCuda {
         '-p:PublishSingleFile=true',
         '--self-contained', 'false',
         '-p:DebugType=None',
-        '-p:UseWinAnonymizer=false',
+        '-p:UseWinAnonymizer=true',
         "-p:IsCuda=$isCudaValue",
         '-o', $publishDir
     )
@@ -164,6 +196,9 @@ function Build-ProjectWithCuda {
     Write-Host "Publishing PowerAim (IsCuda=$isCudaValue) -> $publishDir ..."
     dotnet publish (Join-Path $repoRoot "src\PowerAim.App\PowerAim.App.csproj") @commonArgs
     if ($LASTEXITCODE -ne 0) { throw "PowerAim publish failed with exit code $LASTEXITCODE" }
+    # Without its own onnxruntime.dll next to the exe the app loads the old one from System32 and dies with an
+    # access violation on the first model load (the .NET 11 SDK publish leaves the native DLLs out; see global.json).
+    if (-not (Test-Path (Join-Path $publishDir "onnxruntime.dll"))) { throw "onnxruntime.dll is missing in $publishDir" }
 
     Write-Host ""
     Write-Host "Publishing Launcher (IsCuda=$isCudaValue) -> $publishDir ..."
@@ -172,6 +207,7 @@ function Build-ProjectWithCuda {
 
     # Sign before anything is zipped or copied: Installer.exe is a byte copy of Launcher.exe, and
     # Authenticode covers the file content, not its name - so the copy inherits a valid signature.
+    Add-LoupedeckPlugin -publishDir $publishDir
     Invoke-CodeSigning -publishDir $publishDir
 
     # Confirm side-by-side layout (launcher Skip requires app next to launcher).
@@ -246,7 +282,7 @@ function Replace-Version {
     )
 
     # Read the .csproj file as a string
-    $csprojContent = Get-Content $filePath -Raw
+    $csprojContent = Get-Content $filePath -Raw -Encoding UTF8
 
     # Replace the old version with the new version
     $newCsprojContent = $csprojContent -replace "<Version>$oldVersion</Version>", "<Version>$newVersion</Version>"
@@ -290,7 +326,7 @@ function Get-RandomAssemblyName {
     if (-not (Test-Path $constantsPath)) {
         return "PowerAim"
     }
-    $content = Get-Content $constantsPath -Raw
+    $content = Get-Content $constantsPath -Raw -Encoding UTF8
     $match = [regex]::Match($content, 'Names\s*=\s*new\[\]\s*\{([^}]+)\}|Names\s*=\s*\{([^}]+)\}', 'Singleline')
     if (-not $match.Success) {
         return "PowerAim"
@@ -305,7 +341,7 @@ function Get-RandomAssemblyName {
 
 function Replace-AssemblyName {
     param([string]$newName, [string]$filePath)
-    $content = Get-Content $filePath -Raw
+    $content = Get-Content $filePath -Raw -Encoding UTF8
     $new = $content -replace '<AssemblyName>[^<]+</AssemblyName>', "<AssemblyName>$newName</AssemblyName>"
     $new | Out-File -FilePath $filePath -Encoding utf8 -NoNewline
 }

@@ -47,7 +47,9 @@ public class GameConfigTests
     {
         var cfg = new AppConfig { LastLoadedModel = store.Model! };
         cfg.SliderSettings.SuggestedModel = store.Model!;
-        cfg.SliderSettings.AIMinimumConfidence = store.Confidence;
+        // Written as the config-wide value: the app hands it to every aim profile, trigger and the ESP on
+        // load, and releases from before the per-profile values read it as it is.
+        cfg.SliderSettings.LegacyAIMinimumConfidence = store.Confidence;
         // 1:1 with the model's 640 px input: nothing is scaled down, so small far targets stay visible.
         cfg.SliderSettings.FOVSize = 640;
         cfg.AISettings.ThirdPerson = game.ThirdPerson;
@@ -139,7 +141,10 @@ public class GameConfigTests
             var cfg = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(Path.Combine(root, "configs", game.Config!)))!;
             Assert.Equal(game.Model, cfg.LastLoadedModel);
             Assert.Equal(game.Model, cfg.SuggestedModelName);
-            Assert.Equal(game.Confidence, cfg.SliderSettings.AIMinimumConfidence);
+            cfg.MigrateGlobalConfidence();
+            Assert.All(cfg.AimSettings.Profiles, p => Assert.Equal(game.Confidence, p.MinConfidence));
+            Assert.All(cfg.Triggers, t => Assert.Equal(game.Confidence, t.MinConfidence));
+            Assert.Equal(game.Confidence, cfg.SliderSettings.ESPMinimumConfidence);
             Assert.True(File.Exists(Path.Combine(root, "models", game.Model!)), game.Model);
 
             var aim = Assert.Single(cfg.AimSettings.Profiles);
@@ -187,15 +192,15 @@ public class GameConfigTests
     [Fact]
     public void A_store_config_keeps_this_machines_setup_and_takes_the_games_settings()
     {
-        const string store = """{"CaptureSource":{"Title":"theirs"},"ControllerSettings":{"GameDeadzonePct":0},"DropdownState":{"MouseMovementMethod":0,"PredictionMethod":2},"SliderSettings":{"AIMinimumConfidence":45,"GamepadMinimumLT":0.1},"Triggers":[1]}""";
-        const string mine = """{"CaptureSource":{"Title":"mine"},"ControllerSettings":{"GameDeadzonePct":7},"DropdownState":{"MouseMovementMethod":5,"PredictionMethod":0},"SliderSettings":{"AIMinimumConfidence":20,"GamepadMinimumLT":0.5},"Triggers":[]}""";
+        const string store = """{"CaptureSource":{"Title":"theirs"},"ControllerSettings":{"GameDeadzonePct":0},"DropdownState":{"MouseMovementMethod":0,"PredictionMethod":2},"SliderSettings":{"AIMinimumConfidence":45,"MaxInferenceFPS":0},"Triggers":[1]}""";
+        const string mine = """{"CaptureSource":{"Title":"mine"},"ControllerSettings":{"GameDeadzonePct":7},"DropdownState":{"MouseMovementMethod":5,"PredictionMethod":0},"SliderSettings":{"AIMinimumConfidence":20,"MaxInferenceFPS":120},"Triggers":[]}""";
 
         var merged = JsonNode.Parse(StoreConfig.AdoptLocalSetup(store, mine))!;
 
         Assert.Equal("mine", merged["CaptureSource"]!["Title"]!.GetValue<string>());
         Assert.Equal(7, merged["ControllerSettings"]!["GameDeadzonePct"]!.GetValue<int>());
         Assert.Equal(5, merged["DropdownState"]!["MouseMovementMethod"]!.GetValue<int>());
-        Assert.Equal(0.5, merged["SliderSettings"]!["GamepadMinimumLT"]!.GetValue<double>());
+        Assert.Equal(120, merged["SliderSettings"]!["MaxInferenceFPS"]!.GetValue<int>());
         // the game's part stays
         Assert.Equal(2, merged["DropdownState"]!["PredictionMethod"]!.GetValue<int>());
         Assert.Equal(45, merged["SliderSettings"]!["AIMinimumConfidence"]!.GetValue<int>());

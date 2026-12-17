@@ -153,7 +153,11 @@ public class AimSettings : BaseSettings
                 if (spec > held) held = spec;
             }
             if (held == 0) continue;
-            if (p.OffGateBindings?.ToArray().Any(k => k is { IsValid: true } && isHeld(k)) == true) continue;
+            bool gatedOff = false;
+            if (p.OffGateBindings?.ToArray() is { } offKeys) // snapshot: the UI thread may edit the list
+                foreach (var k in offKeys)
+                    if (k is { IsValid: true } && isHeld(k)) { gatedOff = true; break; }
+            if (gatedOff) continue;
             // First profile with the highest specificity wins (strict >), so list order is the tiebreak.
             if (held > bestSpecificity) { bestSpecificity = held; best = p; }
         }

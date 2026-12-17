@@ -108,9 +108,20 @@ internal static class PredictionFilter
         int kpCount = kind == ModelOutputKind.Pose && keypointDims >= 2
                       && kpStart + keypointCount * keypointDims <= channels ? keypointCount : 0;
 
-        float At(int anchor, int channel) => outputTransposed
-            ? outputTensor[0, anchor, channel]   // [batch, anchor, channel]
-            : outputTensor[0, channel, anchor];  // [batch, channel, anchor]
+        // The tensor indexer takes "params int[]": one array per value read, 1.7 MB of garbage per frame for a
+        // 640 single-class model. A dense row-major tensor is read straight from its buffer instead — the same
+        // values. End-to-end rows read channel 5, which only the indexer range-checks when a row is shorter.
+        ReadOnlySpan<float> flat = outputTensor is DenseTensor<float> { IsReversedStride: false } dense
+                                   && dims.Length == 3 && (!endToEnd || channels >= 6)
+            ? dense.Buffer.Span
+            : default;
+        int rowLength = dims[2];
+
+        float At(ReadOnlySpan<float> flat, int anchor, int channel) => !flat.IsEmpty
+            ? flat[outputTransposed ? anchor * rowLength + channel : channel * rowLength + anchor]
+            : outputTransposed
+                ? outputTensor[0, anchor, channel]   // [batch, anchor, channel]
+                : outputTensor[0, channel, anchor];  // [batch, channel, anchor]
 
         var predictions = new List<Prediction>(Math.Min(safeN, 64));
 
@@ -121,31 +132,31 @@ internal static class PredictionFilter
 
             if (endToEnd)
             {
-                float x1 = At(i, 0), y1 = At(i, 1), x2 = At(i, 2), y2 = At(i, 3);
+                float x1 = At(flat, i, 0), y1 = At(flat, i, 1), x2 = At(flat, i, 2), y2 = At(flat, i, 3);
                 width = x2 - x1;
                 height = y2 - y1;
                 if (width <= 0 || height <= 0) continue; // padding rows
                 xCenter = x1 + width / 2f;
                 yCenter = y1 + height / 2f;
-                bestConfidence = At(i, 4);
-                bestClassId = Math.Max(0, (int)MathF.Round(At(i, 5)));
+                bestConfidence = At(flat, i, 4);
+                bestClassId = Math.Max(0, (int)MathF.Round(At(flat, i, 5)));
             }
             else
             {
-                xCenter = At(i, 0);
-                yCenter = At(i, 1);
-                width = At(i, 2);
-                height = At(i, 3);
+                xCenter = At(flat, i, 0);
+                yCenter = At(flat, i, 1);
+                width = At(flat, i, 2);
+                height = At(flat, i, 3);
                 if (safeNc <= 1)
                 {
-                    bestConfidence = At(i, scoreStart);
+                    bestConfidence = At(flat, i, scoreStart);
                 }
                 else
                 {
                     bestConfidence = 0f;
                     for (int classId = 0; classId < safeNc; classId++)
                     {
-                        float c = At(i, scoreStart + classId);
+                        float c = At(flat, i, scoreStart + classId);
                         if (c > bestConfidence)
                         {
                             bestConfidence = c;
@@ -153,7 +164,7 @@ internal static class PredictionFilter
                         }
                     }
                 }
-                if (scoreStart == 5) bestConfidence *= At(i, 4);
+                if (scoreStart == 5) bestConfidence *= At(flat, i, 4);
             }
 
             if (bestConfidence < minConfidence) continue;
@@ -207,7 +218,7 @@ internal static class PredictionFilter
                 for (int k = 0; k < kpCount; k++)
                 {
                     int ch = kpStart + k * keypointDims;
-                    keypoints[k] = new Keypoint(At(i, ch), At(i, ch + 1), keypointDims >= 3 ? At(i, ch + 2) : 1f);
+                    keypoints[k] = new Keypoint(At(flat, i, ch), At(flat, i, ch + 1), keypointDims >= 3 ? At(flat, i, ch + 2) : 1f);
                 }
             }
 

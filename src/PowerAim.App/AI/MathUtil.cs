@@ -9,6 +9,8 @@ namespace PowerAim.AI;
 /// </summary>
 public static class MathUtil
 {
+    private static readonly ParallelOptions FourWorkers = new() { MaxDegreeOfParallelism = 4 };
+
     public static readonly Func<double[], double[], double> L2Norm_Squared_Double = (x, y) =>
     {
         double dist = 0f;
@@ -120,7 +122,7 @@ public static class MathUtil
                 float* gPtr = dest + gOffset;
                 float* bPtr = dest + bOffset;
 
-                Parallel.For(0, height, new ParallelOptions { MaxDegreeOfParallelism = 4 }, (y) =>
+                Parallel.For(0, height, FourWorkers, (y) =>
                 {
                     byte* row = basePtr + (long)y * stride;
                     int rowStart = y * width;

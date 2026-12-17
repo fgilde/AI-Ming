@@ -107,6 +107,8 @@ The global **Fire Max Delay** slider (Settings page, `SliderSettings.FirePressDe
 
 ### Needs detection
 
+With **Needs Detection** on, **AI Minimum Confidence** (1–100 %, default 45) is the trigger's own threshold: it reacts only to detections the model is at least that sure about. Aim profiles and the ESP have their own value, so a trigger can wait for 60 % while the aim already pulls at 50 %.
+
 If **Needs Detection** is off, the trigger fires purely on the key state. Useful for binding macros without a target requirement (e.g. "Press G + delay 500 ms + press LMB" = grenade-cook macro).
 
 ### OCR conditions

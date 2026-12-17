@@ -197,6 +197,32 @@
   .feat .ico{width:34px;height:34px;color:var(--cyan);float:right;margin-top:-4px}
   @media(max-width:880px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.feat-grid{grid-template-columns:1fr}}
+  /* Remote control: a control surface you can click, beside the page it talks to */
+  .remote{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:30px;align-items:center;margin-bottom:30px}
+  @media(max-width:880px){.remote{grid-template-columns:1fr}}
+  .deck{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:14px;padding:20px 16px;border-radius:22px;
+    border:1px solid var(--line-strong);background:linear-gradient(160deg,#17131f,#0b0814);box-shadow:0 30px 70px -36px rgba(142,90,224,.55)}
+  .deck-dials{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center}
+  .dial{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);cursor:pointer;padding:0;
+    background:radial-gradient(circle at 35% 30%,#3b3454,#14101e);position:relative;transition:transform .25s}
+  .dial::after{content:"";position:absolute;left:50%;top:5px;width:2px;height:10px;margin-left:-1px;border-radius:2px;background:var(--cyan)}
+  .dial:focus-visible,.key:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .deck-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media(max-width:480px){.deck{grid-template-columns:30px minmax(0,1fr) 30px;gap:8px;padding:14px 10px}.dial{width:30px;height:30px}
+    .deck-keys{gap:6px}.key{font-size:9.5px;border-radius:8px;gap:3px;overflow:hidden}.key b{font-size:9px}.key.val b{font-size:10px}}
+  .key{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#1c1828;color:var(--muted);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;
+    font:600 11px/1.15 var(--display);text-align:center;transition:background .15s,border-color .15s,color .15s,transform .1s}
+  .key:active{transform:scale(.95)}
+  .key b{font:600 10px var(--mono);letter-spacing:.08em;color:var(--muted-2)}
+  .key[aria-pressed="true"]{background:linear-gradient(160deg,#1f9160,#136841);border-color:rgba(90,225,155,.55);color:#fff}
+  .key[aria-pressed="true"] b{color:rgba(255,255,255,.85)}
+  .key.val{cursor:default;background:#131020;border-style:dashed}
+  .key.val b{color:var(--cyan);font-size:12px}
+  .deck-note{grid-column:1/-1;font-size:12.5px;color:var(--muted-2);text-align:center}
+  .shot{border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 70px -40px rgba(0,0,0,.9)}
+  .shot img{display:block;width:100%;height:auto}
+
   /* "More software" — other apps by the author, above the footer */
   .ms-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media(max-width:640px){.ms-grid{grid-template-columns:1fr}}
@@ -305,6 +331,7 @@
       <a href="#features">Features</a>
       <a href="#learn">Tutorials</a>
       <a href="#keybinds">Keybinds</a>
+      <a href="#remote">Remote</a>
       <a href="#download">Download</a>
       <a href="#changelog">Changelog</a>
       <a href="documentation/">Docs</a>
@@ -501,6 +528,97 @@
     </div>
   </div>
 </section>
+
+<div class="wrap"><div class="divider"></div></div>
+
+<!-- ===================== REMOTE CONTROL ===================== -->
+<section id="remote">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker mono">// Remote control</div>
+      <h2 class="sec-title">Run it from your <span class="accent-text">deck</span>.</h2>
+      <p class="sec-sub">Put PowerAim on a control surface next to your keyboard. Every toggle, aim profile, trigger and config becomes a button that <b style="color:var(--ink)">shows whether it is on</b>, and every slider becomes a dial. A <b style="color:var(--ink)">Loupedeck plugin is included</b>, and anything else that can send a request on your PC, such as a Stream Deck, can use the same interface.</p>
+    </div>
+    <div class="remote">
+      <div class="deck reveal" id="deck" aria-label="Demo of a control surface: buttons switch features, dials change sliders">
+        <div class="deck-dials">
+          <button class="dial" type="button" data-dial="fov" aria-label="Turn the FOV size dial"></button>
+          <button class="dial" type="button" data-dial="conf" aria-label="Turn the confidence dial"></button>
+          <button class="dial" type="button" data-dial="smooth" aria-label="Turn the smoothing dial"></button>
+        </div>
+        <div class="deck-keys">
+          <button class="key" type="button" aria-pressed="true">Global Active<b>ON</b></button>
+          <button class="key" type="button" aria-pressed="true">Aim Assist<b>ON</b></button>
+          <button class="key" type="button" aria-pressed="false">Auto Trigger<b>OFF</b></button>
+          <button class="key" type="button" aria-pressed="true">Anti Recoil<b>ON</b></button>
+          <button class="key" type="button" aria-pressed="true">Profile: Rifle<b>ON</b></button>
+          <button class="key" type="button" aria-pressed="false">Profile: Sniper<b>OFF</b></button>
+          <button class="key" type="button" aria-pressed="false">Show FOV<b>OFF</b></button>
+          <button class="key" type="button" aria-pressed="true">ESP<b>ON</b></button>
+          <div class="key val">FOV size<b id="deck-fov">640</b></div>
+          <div class="key val">Confidence<b id="deck-conf">45 %</b></div>
+          <div class="key val">Smoothing<b id="deck-smooth">0.60</b></div>
+          <button class="key" type="button" aria-pressed="false">Load config<b>RUN</b></button>
+        </div>
+        <div class="deck-dials">
+          <button class="dial" type="button" data-dial="fov" data-dir="-1" aria-label="Turn the FOV size dial back"></button>
+          <button class="dial" type="button" data-dial="conf" data-dir="-1" aria-label="Turn the confidence dial back"></button>
+          <button class="dial" type="button" data-dial="smooth" data-dir="-1" aria-label="Turn the smoothing dial back"></button>
+        </div>
+        <div class="deck-note">Try it: press a button, click a dial.</div>
+      </div>
+      <div class="shot reveal"><img src="images/remote-control.png" alt="PowerAim Remote control page: server status, token, Loupedeck plugin and the list of everything a device may control" loading="lazy" width="1490" height="1010" /></div>
+    </div>
+    <div class="feat-grid">
+      <div class="feat brackets reveal">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor" stroke="none"/></svg>
+        <div class="ix">Buttons</div><h3>See the state at a glance</h3>
+        <p>A button is green while its feature is on and grey while it is off. Change something in the app or by hotkey and the button follows within a moment.</p>
+      </div>
+      <div class="feat brackets reveal">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-5"/></svg>
+        <div class="ix">Dials</div><h3>Tune while you play</h3>
+        <p>FOV size, confidence, smoothing and every other slider go on a dial. Each click of the dial is one step of that slider, and the display shows the value.</p>
+      </div>
+      <div class="feat brackets reveal">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <div class="ix">Local only</div><h3>Off until you switch it on</h3>
+        <p>The interface listens on your own PC only, never on the network, and every request needs a token. You choose which items a device may see, and a log shows what arrived.</p>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:28px">
+      <a class="btn btn-ghost" href="features/remote-control/">How remote control works
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var deck=document.getElementById("deck"); if(!deck) return;
+  deck.querySelectorAll(".key[aria-pressed]").forEach(function(key){
+    key.addEventListener("click",function(){
+      var label=key.querySelector("b");
+      if(label.textContent==="RUN"||label.textContent==="LOADED"){ label.textContent="LOADED"; key.setAttribute("aria-pressed","true");
+        setTimeout(function(){ label.textContent="RUN"; key.setAttribute("aria-pressed","false"); },900); return; }
+      var on=key.getAttribute("aria-pressed")!=="true";
+      key.setAttribute("aria-pressed",on); label.textContent=on?"ON":"OFF";
+    });
+  });
+  var dials={fov:{v:640,step:10,min:100,max:1280,show:function(v){return v;}},
+             conf:{v:45,step:1,min:1,max:100,show:function(v){return v+" %";}},
+             smooth:{v:60,step:5,min:0,max:100,show:function(v){return (v/100).toFixed(2);}}};
+  deck.querySelectorAll(".dial").forEach(function(dial){
+    var turn=0;
+    dial.addEventListener("click",function(){
+      var d=dials[dial.dataset.dial], dir=dial.dataset.dir?-1:1;
+      d.v=Math.min(d.max,Math.max(d.min,d.v+dir*d.step));
+      document.getElementById("deck-"+dial.dataset.dial).textContent=d.show(d.v);
+      turn+=dir*30; dial.style.transform="rotate("+turn+"deg)";
+    });
+  });
+})();
+</script>
 
 <div class="wrap"><div class="divider"></div></div>
 

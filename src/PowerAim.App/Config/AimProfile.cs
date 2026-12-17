@@ -110,6 +110,9 @@ public class AimProfile : EditableNotificationObject
     /// <summary>Sub-rectangle inside the detection box to aim at (same model as the trigger head area).</summary>
     public RelativeRect AimRegion { get; set => SetProperty(ref field, value); } = RelativeRect.Default;
 
+    /// <summary>The colour the ESP outlines this profile's aim region in.</summary>
+    public System.Windows.Media.Color AreaColor { get; set => SetProperty(ref field, value); } = AI.EspAreas.AimDefault;
+
     /// <summary>Crosshair-to-target radius (px) within which the aim stops nudging.</summary>
     public double DeadzonePx { get; set => SetProperty(ref field, value); } = 3.0;
 
@@ -157,6 +160,9 @@ public class AimProfile : EditableNotificationObject
     ///     slider feels identical in every game. Mirrors to <see cref="AISettings.CalibratedPixelsPerCount"/>.
     /// </summary>
     public double CalibratedPixelsPerCount { get; set => SetProperty(ref field, value); }
+
+    /// <summary>This profile aims only at detections with at least this confidence (percent).</summary>
+    public double MinConfidence { get; set => SetProperty(ref field, Math.Clamp(value, 1, 100)); } = AI.DetectionConfidence.Default;
 
     /// <summary>Reaction time (ms): after a target appears the aim waits this long before it moves. 0 = at once.</summary>
     public double ReactionDelayMs { get; set => SetProperty(ref field, Math.Clamp(value, 0, 1000)); }

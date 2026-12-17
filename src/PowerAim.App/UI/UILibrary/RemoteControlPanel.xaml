@@ -1,0 +1,115 @@
+<UserControl x:Class="PowerAim.UI.UILibrary.RemoteControlPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+
+        <!-- ====== Server: on/off, state, port, token ====== -->
+        <Border Style="{DynamicResource FluentCard}">
+            <StackPanel>
+                <TextBlock x:Name="ServerTitle" Style="{DynamicResource FluentSectionTitle}" />
+                <TextBlock x:Name="ServerIntro" Style="{DynamicResource FluentCaption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                <StackPanel x:Name="ServerPanel" />
+                <TextBlock x:Name="StatusText" Style="{DynamicResource FluentBody}" TextWrapping="Wrap" Margin="4,4,4,10" />
+                <Grid Margin="4,0,4,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="PortLabel" Style="{DynamicResource FluentBody}" VerticalAlignment="Center" />
+                    <TextBox x:Name="PortBox" Grid.Column="1" Margin="0,0,8,6" MaxLength="5" Style="{DynamicResource placeHolder}" />
+                    <Button x:Name="PortApply" Grid.Column="2" Grid.ColumnSpan="2" Margin="0,0,0,6" Padding="12,4,12,4" MinHeight="28"
+                            Style="{DynamicResource FluentStandardButton}" Click="PortApply_Click" />
+                    <TextBlock x:Name="TokenLabel" Grid.Row="1" Style="{DynamicResource FluentBody}" VerticalAlignment="Center" />
+                    <TextBox x:Name="TokenBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,0" IsReadOnly="True" FontFamily="Consolas" Style="{DynamicResource placeHolder}" />
+                    <Button x:Name="TokenCopy" Grid.Row="1" Grid.Column="2" Margin="0,0,8,0" Padding="12,4,12,4" MinHeight="28"
+                            Style="{DynamicResource FluentStandardButton}" Click="TokenCopy_Click" />
+                    <Button x:Name="TokenNew" Grid.Row="1" Grid.Column="3" Padding="12,4,12,4" MinHeight="28"
+                            Style="{DynamicResource FluentStandardButton}" Click="TokenNew_Click" />
+                </Grid>
+                <TextBlock x:Name="TokenInfo" Style="{DynamicResource FluentCaption}" TextWrapping="Wrap" Margin="4,0,4,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ====== Loupedeck plugin ====== -->
+        <Border Style="{DynamicResource FluentCard}">
+            <StackPanel>
+                <TextBlock Text="Loupedeck" Style="{DynamicResource FluentSectionTitle}" />
+                <TextBlock x:Name="PluginIntro" Style="{DynamicResource FluentCaption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                <TextBlock x:Name="PluginStatus" Style="{DynamicResource FluentBody}" TextWrapping="Wrap" Margin="4,0,4,8" />
+                <Button x:Name="PluginInstall" HorizontalAlignment="Left" Margin="4,0,0,0" Padding="12,4,12,4" MinHeight="28"
+                        Style="{DynamicResource FluentStandardButton}" Click="PluginInstall_Click" />
+            </StackPanel>
+        </Border>
+
+        <!-- ====== Items: what a device may see and change ====== -->
+        <Border Style="{DynamicResource FluentCard}">
+            <StackPanel>
+                <TextBlock x:Name="ItemsTitle" Style="{DynamicResource FluentSectionTitle}" />
+                <TextBlock x:Name="ItemsIntro" Style="{DynamicResource FluentCaption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                <DataGrid x:Name="ItemsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single" MaxHeight="520"
+                          Background="{DynamicResource FluentSurface2}" RowBackground="{DynamicResource FluentSurface2}"
+                          AlternatingRowBackground="{DynamicResource FluentSurface3}" Foreground="{DynamicResource FluentTextPrimary}"
+                          BorderBrush="{DynamicResource FluentStroke}" HorizontalGridLinesBrush="{DynamicResource FluentStroke}">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{DynamicResource FluentSurface3}" />
+                            <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimary}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
+                            <Setter Property="BorderThickness" Value="0,0,1,1" />
+                            <Setter Property="Padding" Value="8,6" />
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Padding" Value="6,4" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimary}" />
+                        </Style>
+                    </DataGrid.CellStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Allowed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Binding="{Binding Group}" IsReadOnly="True" Width="Auto" />
+                        <DataGridTextColumn Binding="{Binding Title}" IsReadOnly="True" Width="2*" />
+                        <DataGridTextColumn Binding="{Binding Text}" IsReadOnly="True" Width="Auto" MinWidth="80" />
+                        <DataGridTextColumn Binding="{Binding Id}" IsReadOnly="True" Width="2*" FontFamily="Consolas" />
+                        <DataGridTemplateColumn Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{Binding TestLabel}" Tag="{Binding}" Click="Test_Click" Margin="0,0,6,0" Padding="10,2,10,2"
+                                                Style="{DynamicResource FluentStandardButton}" />
+                                        <Button Content="{Binding CopyLabel}" Tag="{Binding}" Click="CopyAddress_Click" Padding="10,2,10,2"
+                                                Style="{DynamicResource FluentStandardButton}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- ====== Last requests ====== -->
+        <Border Style="{DynamicResource FluentCard}">
+            <StackPanel>
+                <TextBlock x:Name="LogTitle" Style="{DynamicResource FluentSectionTitle}" />
+                <TextBlock x:Name="LogText" Style="{DynamicResource FluentBody}" FontFamily="Consolas" TextWrapping="NoWrap" Margin="4,8,4,0" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

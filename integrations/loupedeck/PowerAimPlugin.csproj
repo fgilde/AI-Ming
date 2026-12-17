@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Loupedeck / Logi Plugin Service plugin for the app's remote control.
+    Needs the Loupedeck software on the build machine (it provides PluginApi.dll), which is why this
+    project is not part of PowerAim.sln. tools/build.ps1 builds and packs it when the software is there.
+
+    Debug build: also writes the .link file that makes the plugin service load the plugin straight from
+    bin\Debug, and asks the service to reload it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Loupedeck.PowerAimPlugin</RootNamespace>
+    <AssemblyName>PowerAimPlugin</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <PluginApiDir>$(ProgramFiles)\Logi\LogiPluginService\</PluginApiDir>
+    <PluginDir>$(LocalAppData)\Logi\LogiPluginService\Plugins\</PluginDir>
+    <PluginShortName>PowerAim</PluginShortName>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin\</BaseOutputPath>
+    <OutputPath>$(BaseOutputPath)$(Configuration)\bin\</OutputPath>
+  </PropertyGroup>
+
+  <!-- The release package carries no debug symbols. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="PluginApi">
+      <HintPath>$(PluginApiDir)PluginApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- The package layout the plugin service expects: metadata\ beside bin\. -->
+  <Target Name="CopyPackage" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <PackageFiles Include="package\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(OutputPath)..\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="LinkAndReload" AfterTargets="CopyPackage" Condition="'$(Configuration)' == 'Debug' And Exists('$(PluginDir)')">
+    <WriteLinesToFile File="$(PluginDir)$(AssemblyName).link" Lines="$(BaseOutputPath)$(Configuration)\" Overwrite="true" />
+    <Exec Command="start loupedeck:plugin/$(PluginShortName)/reload" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="PluginClean" AfterTargets="CoreClean">
+    <Delete Files="$(PluginDir)$(AssemblyName).link" />
+  </Target>
+
+</Project>

@@ -110,6 +110,9 @@ namespace PowerAim.UI.UILibrary
             var memberExpression = fn.GetMemberExpression();
             var propertyInfo = (PropertyInfo)memberExpression.Member;
             var owner = memberExpression.GetOwnerAs<INotifyPropertyChanged>();
+            // Offered to control surfaces. A toggle with a key binding has its title in a text beside it.
+            PowerAim.Remote.RemoteCatalog.Register(owner, propertyInfo,
+                string.IsNullOrEmpty(Text) ? (PowerAim.Extensions.Info.GetTitle(this) as TextBlock)?.Text : Text);
 
             Checked = fn.Compile()();
 

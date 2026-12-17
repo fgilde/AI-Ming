@@ -53,7 +53,9 @@ Separate from the custom crosshair, the **ESP** card (Settings → Overlays) con
 | Toggle | What it draws |
 |:-------|:--------------|
 | **Show Detected Player** (`ShowDetectedPlayer`) | The bounding box around each detected target (the master switch for the detection overlay) |
-| **Show Trigger Head Area** (`ShowTriggerHeadArea`) | The sub-rectangle the trigger / aim treats as the head |
+| **AI Minimum Confidence** (`ESPMinimumConfidence`) | Only detections with at least this confidence are drawn (1–100 %, default 45). Display only: aim profiles and triggers have their own value |
+| **Show trigger areas** (`ShowTriggerHeadArea`) | The area of every enabled trigger that checks one (head check or rule; in charge mode also the begin check), each in the trigger's own colour (trigger editor) |
+| **Show aim area** (`ShowAimArea`) | The aim region of the aim profile in use (held aim key, otherwise the selected profile), in the profile's own colour (profile editor) |
 | **Show AI Confidence** (`ShowAIConfidence`) | The model's confidence score next to each box |
 | **Show Tracers** (`ShowTracers`) | A line from the crosshair to each detection |
 | **Show Sizes** (`ShowSizes`) | The box dimensions, as text (disabled for the WPF Canvas method) |

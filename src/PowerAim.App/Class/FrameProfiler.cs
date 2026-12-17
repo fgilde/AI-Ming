@@ -20,6 +20,7 @@ public sealed class FrameProfiler
     private readonly int _capacity;
     private int _count, _next;
     private readonly object _gate = new();
+    private double[]? _scratch;
 
     public FrameProfiler(int capacity = 600)
     {
@@ -52,8 +53,10 @@ public sealed class FrameProfiler
     private double PercentileLocked(FrameStage stage, double p)
     {
         if (_count == 0) return 0;
-        var values = _ring[(int)stage].AsSpan(0, _count).ToArray();
-        Array.Sort(values);
+        // Runs for every frame (slow-frame check): sort in a reused buffer instead of a new array each time.
+        var values = _scratch ??= new double[_capacity];
+        _ring[(int)stage].AsSpan(0, _count).CopyTo(values);
+        Array.Sort(values, 0, _count);
         int index = (int)Math.Ceiling(p / 100.0 * _count) - 1;
         return values[Math.Clamp(index, 0, _count - 1)];
     }

@@ -164,6 +164,8 @@
 
                 <StackPanel Visibility="{Binding Trigger.NeedsDetection, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource boolToVis}}">
                     <Border BorderBrush="{DynamicResource FluentStroke}" BorderThickness="0,1,0,0" Margin="0,4,0,12" />
+                    <!-- This trigger's own minimum confidence. Built in code-behind. -->
+                    <StackPanel x:Name="ConfidencePanel" Margin="0,0,0,6" />
 
                     <local:AToggle ext:Info.Key="ChargeModeInfo" Background="Transparent" BorderBrush="Transparent"
                                        Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ChargeMode'}"

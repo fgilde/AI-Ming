@@ -162,17 +162,15 @@ namespace PowerAim.Other
                 Draw(graphics, tracerStart, new PointF(centerX, bottomY), color, 2);
             }
 
-            if (config.ToggleState.ShowTriggerHeadArea)
+            // The areas of the enabled triggers and the aim region in use, each in its own colour.
+            foreach (var area in EspAreas.Current(config))
             {
-                var headRelativeRect = AppConfig.Current.Triggers.FirstOrDefault(t => t is { Enabled: true, ExecutionIntersectionCheck: TriggerCheck.HeadIntersectingCenter })?.ExecutionIntersectionArea ?? RelativeRect.Default;
-
-                float headAreaWidth = rect.Width * headRelativeRect.WidthPercentage;
-                float headAreaHeight = rect.Height * headRelativeRect.HeightPercentage;
-                float headAreaLeft = rect.X + rect.Width * headRelativeRect.LeftMarginPercentage;
-                float headAreaTop = rect.Y + rect.Height * headRelativeRect.TopMarginPercentage;
-
-                var headAreaRect = new RectangleF(headAreaLeft, headAreaTop, headAreaWidth, headAreaHeight);
-                Draw(graphics, headAreaRect, Color.Green, (float)borderThickness);
+                var areaRect = new RectangleF(
+                    rect.X + rect.Width * area.Area.LeftMarginPercentage,
+                    rect.Y + rect.Height * area.Area.TopMarginPercentage,
+                    rect.Width * area.Area.WidthPercentage,
+                    rect.Height * area.Area.HeightPercentage);
+                Draw(graphics, areaRect, Color.FromArgb(area.Color.A, area.Color.R, area.Color.G, area.Color.B), (float)borderThickness);
             }
 
             if (config.ToggleState.ShowSizes)
@@ -237,17 +235,15 @@ namespace PowerAim.Other
                 Draw(graphics, tracerStart, new PointF(centerX, bottomY), color, 2);
             }
 
-            if (config.ToggleState.ShowTriggerHeadArea)
+            // The areas of the enabled triggers and the aim region in use, each in its own colour.
+            foreach (var area in EspAreas.Current(config))
             {
-                var headRelativeRect = AppConfig.Current.Triggers.FirstOrDefault(t => t is { Enabled: true, ExecutionIntersectionCheck: TriggerCheck.HeadIntersectingCenter })?.ExecutionIntersectionArea ?? RelativeRect.Default;
-
-                float headAreaWidth = rect.Width * headRelativeRect.WidthPercentage;
-                float headAreaHeight = rect.Height * headRelativeRect.HeightPercentage;
-                float headAreaLeft = rect.X + rect.Width * headRelativeRect.LeftMarginPercentage;
-                float headAreaTop = rect.Y + rect.Height * headRelativeRect.TopMarginPercentage;
-
-                var headAreaRect = new RectangleF(headAreaLeft, headAreaTop, headAreaWidth, headAreaHeight);
-                Draw(graphics, headAreaRect, Color.Green, (float)borderThickness);
+                var areaRect = new RectangleF(
+                    rect.X + rect.Width * area.Area.LeftMarginPercentage,
+                    rect.Y + rect.Height * area.Area.TopMarginPercentage,
+                    rect.Width * area.Area.WidthPercentage,
+                    rect.Height * area.Area.HeightPercentage);
+                Draw(graphics, areaRect, Color.FromArgb(area.Color.A, area.Color.R, area.Color.G, area.Color.B), (float)borderThickness);
             }
 
             font.Dispose();

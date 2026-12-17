@@ -217,11 +217,19 @@ public class ToggleState : BaseSettings
         set => SetField(ref field, value);
     }
 
+    /// <summary>The ESP outlines the areas of the enabled triggers (see <see cref="AI.EspAreas"/>).</summary>
     public bool ShowTriggerHeadArea
     {
         get;
         set => SetField(ref field, value);
     } = true;
+
+    /// <summary>The ESP outlines the aim region of the aim profile in use.</summary>
+    public bool ShowAimArea
+    {
+        get;
+        set => SetField(ref field, value);
+    }
 
     public bool ShowAIConfidence
     {

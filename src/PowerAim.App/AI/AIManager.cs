@@ -153,10 +153,12 @@ public class AIManager : IDisposable
                 }
                 var area = ImageCapture.CaptureArea;
 
-                var cursorPosition = NativeMethods.GetCursorPosition();
+                // The cursor is only asked for when the area follows it.
+                bool followMouse = cfg.DropdownState?.DetectionAreaType == DetectionAreaType.ClosestToMouse;
+                var cursorPosition = followMouse ? NativeMethods.GetCursorPosition() : default;
 
-                var targetX = cfg.DropdownState?.DetectionAreaType == DetectionAreaType.ClosestToMouse ? cursorPosition.X - area.Left : area.Width / 2;
-                var targetY = cfg.DropdownState?.DetectionAreaType == DetectionAreaType.ClosestToMouse ? cursorPosition.Y - area.Top : area.Height / 2;
+                var targetX = followMouse ? cursorPosition.X - area.Left : area.Width / 2;
+                var targetY = followMouse ? cursorPosition.Y - area.Top : area.Height / 2;
 
                 // The captured region is driven by the FOV size (centered on the aim point), NOT by
                 // the model input resolution. PredictionLogic downscales the captured patch to the
@@ -173,7 +175,7 @@ public class AIManager : IDisposable
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     frame = ImageCapture.Capture(detectionBox);
                     double captureMs = sw.Elapsed.TotalMilliseconds;
-                    var predictions = (await PredictionLogic.Predict(frame, detectionBox)).ToArray();
+                    var predictions = await PredictionLogic.Predict(frame, detectionBox); // a fresh array per frame
                     sw.Stop();
 
                     // Telemetry: feed the Stats / Debug-Overlay layer. Cheap, lock-free counters.
@@ -199,11 +201,19 @@ public class AIManager : IDisposable
                     PowerAim.AI.ReplayBuffer.Instance.Push(frame, predictions);
 
                     var actionsSw = System.Diagnostics.Stopwatch.StartNew();
-                    await Task.WhenAll(_actions.Select(a => a.Execute(predictions)));
+                    // Start every action in order and wait only for those still running (normally none): no
+                    // iterator, task array and combined task per frame.
+                    List<Task>? pending = null;
+                    for (int i = 0; i < _actions.Count; i++)
+                    {
+                        var task = _actions[i].Execute(predictions);
+                        if (!task.IsCompletedSuccessfully) (pending ??= []).Add(task);
+                    }
+                    if (pending != null) await Task.WhenAll(pending);
                     _consecutiveLoopErrors = 0;
 
                     double actionsMs = actionsSw.Elapsed.TotalMilliseconds;
-                    if (_profiler.Add(captureMs, sw.Elapsed.TotalMilliseconds - captureMs, actionsMs))
+                    if (_profiler.Add(captureMs, sw.Elapsed.TotalMilliseconds - captureMs, actionsMs) && AppDebugLog.Enabled)
                         AppDebugLog.Debug("SlowFrame", $"{sw.Elapsed.TotalMilliseconds + actionsMs:0.0} ms — capture {captureMs:0.0}, " +
                             $"inference {sw.Elapsed.TotalMilliseconds - captureMs:0.0}, actions {actionsMs:0.0} (recent medians: {_profiler.Summary()})");
                     if (++_profiledFrames % 30 == 0) stats.StageSummary = _profiler.Summary();

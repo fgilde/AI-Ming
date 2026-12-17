@@ -243,10 +243,8 @@ public class DirectInputGamepadReader : IGamepadReader, IGamepadStateSource
             EmitTrigger(gp.RightTrigger, _prev.RightTrigger, "RT");
             EmitTrigger(gp.LeftTrigger, _prev.LeftTrigger, "LT");
 
-            EmitStick(gp.RightThumbX, _prev.RightThumbX, "RSX");
-            EmitStick(gp.RightThumbY, _prev.RightThumbY, "RSY");
-            EmitStick(gp.LeftThumbX, _prev.LeftThumbX, "LSX");
-            EmitStick(gp.LeftThumbY, _prev.LeftThumbY, "LSY");
+            // Stick moves raise no event: the only listener (the binding manager) drops them, and at 250 Hz
+            // they were up to 1000 posts a second to the UI thread, which also serves the keyboard and mouse hooks.
         }
 
         _prev = gp;
@@ -317,14 +315,8 @@ public class DirectInputGamepadReader : IGamepadReader, IGamepadStateSource
     {
         if (newValue == oldValue) return;
         var value = newValue / 255.0f;
-        var minValue = name == "LT" ? AppConfig.Current.SliderSettings.GamepadMinimumLT : AppConfig.Current.SliderSettings.GamepadMinimumRT;
+        var minValue = LegacyInputBindingMigration.TriggerPressedFrom; // a binding with its own press range reads the value instead
         InvokeEvent(new GamepadEventArgs { Button = name, IsPressed = value >= minValue, Value = value });
-    }
-
-    private void EmitStick(short newValue, short oldValue, string name)
-    {
-        if (newValue != oldValue)
-            InvokeEvent(new GamepadEventArgs { Button = name, Value = newValue, IsStickEvent = true });
     }
 
     private void InvokeEvent(GamepadEventArgs args)

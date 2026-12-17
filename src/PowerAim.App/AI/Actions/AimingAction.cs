@@ -87,6 +87,8 @@ public class AimingAction : BaseAction
             AimProfileManager.Instance.UpdateEffective(_effectiveProfile);
         }
 
+        // The engaged profile's own minimum confidence: triggers or the ESP may let weaker detections through.
+        if (_effectiveProfile != null) predictions = DetectionConfidence.AtLeast(predictions, _effectiveProfile.MinConfidence);
         // Per-class rules of the engaged profile: ignored classes, class confidence floors, priority.
         predictions = ClassTargeting.Filter(predictions, _effectiveProfile?.ClassSpecs);
 
@@ -350,7 +352,8 @@ public class AimingAction : BaseAction
             // Model-based engine: needs the capture-to-output latency (50 ms until configured — it learns
             // the rest) and the aim region's width for its settle zone. Strength/deadzone don't apply.
             var region = AppConfig.Current.SliderSettings.AimRegion;
-            double regionWidthPx = box.Width * Math.Max(0.05, region.WidthPercentage) * scale;
+            // A region wider than the default one does not widen the zone: the aim would rest further off its point.
+            double regionWidthPx = box.Width * Math.Clamp(region.WidthPercentage, 0.05, PowerAim.Types.RelativeRect.Default.WidthPercentage) * scale;
             // With the gamepad method the stick sets the turn SPEED: V2 plans deflection from the game's turn speed.
             var stick = InputSender.GamepadAimActive && AppConfig.Current.ControllerSettings is { } pad
                 ? new StickModel(pad.StickTurnSpeedPxPerSec / 1000.0, InputSender.CurrentStickOptions, InputSender.SetAimStick)
@@ -466,7 +469,9 @@ public class AimingAction : BaseAction
         double toModel = modelSize / capSize;
         var options = new AimPointOptions(p.DynamicOffset, p.DynamicMinAreaPct, p.DynamicMaxAreaPct,
             p.AdditionalOffsetX * toModel, p.AdditionalOffsetY * toModel, p.PoseTarget, (float)p.KeypointMinConfidence);
-        var spec = p.ClassSpecs.FirstOrDefault(s => s.ClassId == classId);
+        ClassTargetSpec? spec = null;
+        foreach (var s in p.ClassSpecs)
+            if (s.ClassId == classId) { spec = s; break; }
         return AimPoint.Compute(box, classId, keypoints, spec, options, region, _aimFracX, _aimFracY, modelSize);
     }
 

@@ -74,13 +74,27 @@ fields (name and activation conditions are kept). They're starting points; fine-
 | **Humanized** | Natural feel with a random aim point | 0.40 | `RandomAimPoint` on, tracking |
 | **Legacy (no tracking)** | The old single-target path | 0.25 | `Smart Aim` off |
 
-## Aim region
+## Target and aim point
 
-Instead of pixel/percentage offsets, you draw **where inside the target to aim** with the same
-visual editor the triggers use for their head area. Open it from the profile, drag the green
-rectangle over the part of the body you want (head, upper chest…), and save.
+The profile editor's **Target and aim point** card holds everything about the target: what counts as
+one (minimum confidence, class rules, optional target rule) and where inside it the aim goes. A text
+in the card says in words what applies with the current settings and the loaded model; settings the
+chosen aim point does not use are greyed out.
 
-- **Random aim point**: aim at a randomized point inside the region per engagement, for a less robotic feel (the **Humanized** preset turns this on).
+**Aim point** picks what decides the point. Only one applies at a time:
+
+| Choice | The aim goes to |
+|---|---|
+| **Aim region** | The middle of the rectangle you draw with **Edit aim region** (same visual editor as the trigger areas), or a random point in it with **Random aim point** |
+| **Pose: head / chest** | A body point (keypoint) of the model: nose (else eyes), or the middle between the shoulders. Only pose models deliver body points; with any other model the aim region applies |
+
+Order, first match wins: pose body points → class anchor (a fixed point from the class rules, for
+that class) → aim region. The **distance-dependent offset** then pulls the point toward the box centre
+for small (far) boxes (not with pose), and the **additional offset** is added last in every case.
+
+- **Random aim point**: a new random point inside the region each time the aim starts on a target, for a less robotic feel (the **Humanized** preset turns this on). With a large region the aim lands anywhere in it, so keep the region tight if it should stay on the head.
+- **Area colour in the ESP**: the colour the region is outlined in when the ESP has **Show aim area** on.
+- With the **V2 engine** the aim rests once it is close to its point; how close follows the region's width, up to the default region's width.
 
 ## Smart aim tuning
 
@@ -117,6 +131,12 @@ target and learns the real sensitivity and latency while aiming. V2 ignores the 
 the deadzone; set **Latency compensation** instead (the delay from screen to output, typically
 30–80 ms, 50 ms if unset). Overshoot or swinging → raise it; sluggish → lower it. Turn on **Show aim
 point** in the ESP settings to see where it steers (cross) and where it will land (orange ring).
+
+### Minimum confidence
+
+**AI Minimum Confidence** (1–100 %, default 45) belongs to the aim profile: the profile aims only at
+detections the model is at least that sure about. Each trigger and the ESP have their own value, so the
+aim can pull towards a target at 50 % while a trigger fires from 60 %.
 
 ### Class rules
 

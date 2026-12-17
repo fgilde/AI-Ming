@@ -141,6 +141,7 @@ public class OverlayAction : BaseAction
         if (Active && _playerOverlay is { } overlay)
         {
             _espDrawn = true;
+            predictions = DetectionConfidence.AtLeast(predictions, AppConfig.Current.SliderSettings.ESPMinimumConfidence);
 
             var now = DateTime.UtcNow;
             if (predictions is { Length: > 0 })

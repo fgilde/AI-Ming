@@ -52,14 +52,8 @@
                 <Border.BorderBrush>
                     <SolidColorBrush Color="{Binding ColorState.DetectedPlayerColor}"></SolidColorBrush>
                 </Border.BorderBrush>
-                <Canvas>
-                    <!-- Green Head Area Border -->
-                    <Border x:Name="HeadAreaBorder"
-                        BorderBrush="Green"
-                        BorderThickness="{Binding SliderSettings.BorderThickness, Converter={StaticResource doubleToThickness}}"
-                        Background="Transparent"
-                        Visibility="Collapsed"/>
-                </Canvas>
+                <!-- Trigger areas and the aim region: one outline each, added in code-behind. -->
+                <Canvas x:Name="AreaCanvas" />
             </Border>
             <Line x:Name="DetectedTracers"
               Visibility="{Binding Path=ToggleState.ShowTracers, Converter={StaticResource boolToVis}}"

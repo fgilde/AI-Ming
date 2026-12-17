@@ -27,6 +27,52 @@ internal static class LegacyInputBindingMigration
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 
+    /// <summary>What a trigger (LT/RT) binding without a press range of its own counts as pressed from.</summary>
+    internal const double TriggerPressedFrom = 0.7;
+
+    /// <summary>
+    ///     "Minimum LT" and "Minimum RT" were two global sliders; a trigger binding has its own press range now.
+    ///     A config with another value than the fixed <see cref="TriggerPressedFrom"/> keeps it: every LT/RT
+    ///     binding without a range gets the old global value as its minimum. The two settings leave the file.
+    /// </summary>
+    public static string MigrateTriggerMinimums(string json)
+    {
+        if (!json.Contains("\"GamepadMinimumLT\"", StringComparison.Ordinal) && !json.Contains("\"GamepadMinimumRT\"", StringComparison.Ordinal))
+            return json;
+        if (JsonNode.Parse(json) is not JsonObject root || root["SliderSettings"] is not JsonObject sliders)
+            return json;
+
+        double? Take(string name)
+        {
+            double? value = sliders[name] is JsonValue v && v.TryGetValue(out double d) ? d : null;
+            sliders.Remove(name);
+            return value is { } set && Math.Abs(set - TriggerPressedFrom) > 1e-9 ? set : null;
+        }
+        double? lt = Take("GamepadMinimumLT"), rt = Take("GamepadMinimumRT");
+        if (lt != null || rt != null) GiveTriggersTheirMinimum(root, lt, rt);
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static void GiveTriggersTheirMinimum(JsonNode node, double? lt, double? rt)
+    {
+        switch (node)
+        {
+            case JsonObject obj:
+                if (obj[nameof(StoredInputBinding.Device)] is JsonValue device && device.TryGetValue(out int kind) && kind == (int)InputDeviceType.Gamepad
+                    && obj[nameof(StoredInputBinding.Key)] is JsonValue key && key.TryGetValue(out string? name)
+                    && obj[nameof(StoredInputBinding.MinValue)] == null && obj[nameof(StoredInputBinding.MaxValue)] == null
+                    && (name == "LT" ? lt : name == "RT" ? rt : null) is { } minimum)
+                    obj[nameof(StoredInputBinding.MinValue)] = minimum;
+                foreach (var (_, child) in obj.ToList())
+                    if (child != null) GiveTriggersTheirMinimum(child, lt, rt);
+                break;
+            case JsonArray array:
+                foreach (var item in array)
+                    if (item != null) GiveTriggersTheirMinimum(item, lt, rt);
+                break;
+        }
+    }
+
     private static bool MigrateTree(JsonNode node)
     {
         var changed = false;

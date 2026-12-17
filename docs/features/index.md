@@ -40,6 +40,7 @@ Every user-facing feature of PowerAim, grouped by what it does. Pages are writte
 
 ## Tools & utilities
 
+- **[Remote Control]({{ '/features/remote-control' | relative_url }})**: control toggles, sliders, aim profiles, triggers and configs from a Loupedeck or Stream Deck
 - **[Dynamic Tools]({{ '/features/dynamic-tools' | relative_url }})**: build your own tools from typed action sequences with option variables, plus the built-in Magnifier and HWID spoofer
 
 ## AI / automation

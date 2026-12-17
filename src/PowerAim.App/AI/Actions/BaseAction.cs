@@ -10,7 +10,8 @@ public abstract class BaseAction : IAction
 {
     public AIManager AIManager { get; set; }
 
-    public virtual Task Execute(Prediction[] predictions) => ExecuteAsync(predictions.ToArray());
+    // Every action gets the frame's own array: nothing writes to it, so a copy per action per frame buys nothing.
+    public virtual Task Execute(Prediction[] predictions) => ExecuteAsync(predictions);
     public virtual Task OnPause() => Task.CompletedTask;
 
     public virtual Task OnResume() => Task.CompletedTask;

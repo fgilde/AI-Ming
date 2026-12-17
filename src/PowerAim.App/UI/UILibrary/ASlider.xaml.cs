@@ -133,7 +133,8 @@ namespace PowerAim.UI.UILibrary
             var memberExpression = fn.GetMemberExpression();
             var propertyInfo = (PropertyInfo)memberExpression.Member;
             var owner = memberExpression.GetOwnerAs<INotifyPropertyChanged>();
-   
+            PowerAim.Remote.RemoteCatalog.Register(owner, propertyInfo, Label, Slider.Minimum, Slider.Maximum, Steps, Decimals, Text); // offered to control surfaces
+
             Slider.Value = Convert.ToDouble(fn.Compile()());
 
             owner.PropertyChanged += (s, e) =>

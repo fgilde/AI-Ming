@@ -132,11 +132,9 @@ public static class PowerAimUIExtensions
 
     public static AToggle AddToggle(this IAddChild panel, string title, Action<AToggle>? cfg = null)
     {
-        return panel.Add<AToggle>(toggle =>
-        {
-            toggle.Text = title;
-            cfg?.Invoke(toggle);
-        });
+        // The title is set at once: the configuration runs only when the toggle first becomes visible, and the
+        // remote control lists toggles of pages that were never opened.
+        return panel.Add(new AToggle(title), cfg);
     }
 
     public static APButton AddButton(this IAddChild panel, string title, Action<APButton>? cfg = null)

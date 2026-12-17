@@ -120,18 +120,30 @@ public class UiSmokeTests
         var titles = Titles(edit.TunePanel);
 
         foreach (var t in new[] { Locale.AimEngineLabel, Locale.AimLatencyCompensation, Locale.AimMinTrackedFrames,
-                     Locale.AimTrackConfidenceDecay, Locale.AimClassRules, Locale.AimDynamicOffset,
-                     Locale.AimAdditionalOffsetX, Locale.AimPoseTarget })
+                     Locale.AimTrackConfidenceDecay })
+            Assert.Contains(t, titles);
+
+        // Everything about the target and its aim point sits in one card, with a text saying what applies.
+        string Status() => string.Join("\n", Tree(edit.TargetPanel).OfType<System.Windows.Controls.TextBlock>().Select(t => t.Text));
+        titles = Titles(edit.TargetPanel);
+        foreach (var t in new[] { Locale.AIMinimumConfidence, Locale.AimClassRules, Locale.AimPointSource, Locale.RandomAimPoint,
+                     Locale.AimDynamicOffset, Locale.AimAdditionalOffsetX })
             Assert.Contains(t, titles);
         Assert.DoesNotContain(Locale.AimDynamicMinArea, titles);
         Assert.DoesNotContain(Locale.AimKeypointConfidence, titles);
+        Assert.Contains(Locale.AimPointNowRegion, Status());
+
+        profile.RandomAimPoint = true;
+        Pump();
+        Assert.Contains(Locale.AimPointNowRandom, Status());
 
         profile.DynamicOffset = true;
         profile.PoseTarget = PoseAimTarget.Head;
         Pump();
-        titles = Titles(edit.TunePanel);
+        titles = Titles(edit.TargetPanel);
         Assert.Contains(Locale.AimDynamicMinArea, titles);
         Assert.Contains(Locale.AimKeypointConfidence, titles);
+        Assert.Contains(Locale.AimPointNoKeypoints, Status()); // no pose model is loaded in the test
 
         var latency = Tree(edit.TunePanel).OfType<ASlider>().Single(s => s.Label == Locale.AimLatencyCompensation);
         latency.Value = 45;

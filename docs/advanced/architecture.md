@@ -66,7 +66,7 @@ Pixel-to-tensor conversion uses a **byte→float LUT** for lower GC pressure tha
 
 `PredictionFilter` runs after the model and applies:
 
-- Minimum confidence (configurable via `AIMinimumConfidence`)
+- Minimum confidence: the lowest value a consumer that is on asks for (`DetectionConfidence.Floor`). Each aim profile (`AimProfile.MinConfidence`), each trigger (`ActionTrigger.MinConfidence`) and the ESP (`SliderSettings.ESPMinimumConfidence`) then apply their own value.
 - Class filtering (`AISettings.TargetClassFilterMode` + `TargetClassIds`)
 - Detection-mask exclusion (`AISettings.IgnoreRegions`)
 

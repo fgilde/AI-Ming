@@ -63,7 +63,7 @@ public static class AutoPauseManager
             return patterns.Any(pattern => ProcessMatcher.Matches(pattern, current));
 
         // No whitelist configured — fall back to the built-in non-game list.
-        if (DefinitelyNotGames.Any(blacklisted => string.Equals(current, blacklisted, StringComparison.OrdinalIgnoreCase)))
+        if (NotGames.Contains(current))
             return false;
         // Also pause when our own app is foreground (user is configuring).
         if (IsOwnApp(current)) return false;
@@ -88,13 +88,21 @@ public static class AutoPauseManager
         StateChanged?.Invoke(null, EventArgs.Empty);
     }
 
-    private static bool IsOwnApp(string processName)
+    // ShouldBeActive runs for every frame: the list as a set, and the own process name read once (it cannot
+    // change) instead of a new Process object per frame.
+    private static readonly HashSet<string> NotGames = new(DefinitelyNotGames, StringComparer.OrdinalIgnoreCase);
+    private static readonly string OwnProcessName = ReadOwnProcessName();
+
+    private static string ReadOwnProcessName()
     {
         try
         {
-            var self = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
-            return string.Equals(processName, self, StringComparison.OrdinalIgnoreCase);
+            using var self = System.Diagnostics.Process.GetCurrentProcess();
+            return self.ProcessName;
         }
-        catch { return false; }
+        catch { return ""; }
     }
+
+    private static bool IsOwnApp(string processName)
+        => OwnProcessName.Length > 0 && string.Equals(processName, OwnProcessName, StringComparison.OrdinalIgnoreCase);
 }

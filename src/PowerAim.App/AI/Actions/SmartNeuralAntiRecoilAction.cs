@@ -70,8 +70,13 @@ public class SmartNeuralAntiRecoilAction : BaseAction
         }
     }
 
-    public override Task Execute(Prediction[] predictions) =>
-        Task.Run(() => ExecuteAsync(predictions.ToArray()));
+    public override Task Execute(Prediction[] predictions)
+    {
+        // Not this engine's turn (the normal case): answer here instead of sending every frame to the thread
+        // pool, which made the AI loop wait for two pool tasks that do nothing.
+        if (!Active) { Reset(); return Task.CompletedTask; }
+        return Task.Run(() => ExecuteAsync(predictions.ToArray()));
+    }
 
     public override Task ExecuteAsync(Prediction[] predictions)
     {

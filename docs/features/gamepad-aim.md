@@ -53,18 +53,12 @@ The aim sensitivity sliders still apply, but their values now map to **stick def
 | **Mouse Sensitivity** | Acts as a stick-deflection scale. Tune by feel. |
 | **EMA Smoothening** | Same as before: smooths the target before deflection is computed. |
 | **Movement Path** | Same as before. |
-| **GamepadMinimumLT / RT** | (Settings page) how far the analog triggers must travel before they count as pressed (see below). |
 
 ### Gamepad trigger thresholds
 
-When a **physical** controller trigger feeds a binding (a trigger source, gun-switch, etc.), PowerAim only treats it as "pressed" once the analog pull crosses a threshold. Two sliders on **Settings → Input Settings** set this:
+When a **physical** controller trigger (LT/RT) feeds a binding (aim key, trigger source, gun-switch, etc.), it counts as "pressed" from 70% travel. Every such binding can have its own press range instead: open the binding's options (clock icon on the key) and set minimum and maximum. Lower the minimum for a hair-trigger; raise it to avoid accidental light pulls.
 
-| Setting | Field | Default | Meaning |
-|:--------|:------|:--------|:--------|
-| **GamepadMinimumLT** | `SliderSettings.GamepadMinimumLT` | `0.7` | LT counts as pressed at ≥ 70% travel |
-| **GamepadMinimumRT** | `SliderSettings.GamepadMinimumRT` | `0.7` | RT counts as pressed at ≥ 70% travel |
-
-The reader normalises the raw trigger value to `0.0–1.0` and fires the press when `value >= threshold`. Sliders range `0.1–1.0`. Lower the value for a hair-trigger; raise it to avoid accidental light pulls.
+Configs from versions with the two global sliders (**Gamepad Minimum LT / RT**) keep their value: on load it becomes the minimum of every LT/RT binding that has no range of its own.
 
 ## Diagnostics & tester
 

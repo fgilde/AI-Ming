@@ -23,57 +23,43 @@
     <!-- FOV guide only. Capture region remains a square of ActualFovSize; the ring is visual. -->
     <Grid Visibility="{Binding Path=ToggleState.FOV, Converter={StaticResource boolToVis}}"
           HorizontalAlignment="Stretch"
-          VerticalAlignment="Stretch"
-          MouseMove="OnMouseMove">
+          VerticalAlignment="Stretch">
         <Grid x:Name="FOVStrictEnclosure"
               Visibility="{Binding Path=ToggleState.GlobalActive, Converter={StaticResource boolToVis}}"
               HorizontalAlignment="Stretch"
               VerticalAlignment="Stretch">
 
-            <!-- Layered ring: soft outer glow + crisp stroke + light dash -->
-            <Canvas x:Name="FovCanvas"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Width="{Binding SliderSettings.ActualFovSize}"
-                    Height="{Binding SliderSettings.ActualFovSize}"
-                    IsHitTestVisible="False">
+            <!-- One ring group, centred by the layout: its size is animated from code (FOV.SetSize), so the
+                 centre cannot move while it grows or shrinks. FovOffset only moves it for "closest to mouse". -->
+            <Grid x:Name="FovRing"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  IsHitTestVisible="False">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="FovOffset" />
+                </Grid.RenderTransform>
 
                 <!-- Soft outer glow -->
-                <Ellipse x:Name="Glow"
-                         Width="{Binding SliderSettings.ActualFovSize}"
-                         Height="{Binding SliderSettings.ActualFovSize}"
-                         StrokeThickness="5"
-                         Opacity="0.28"
-                         IsHitTestVisible="False">
+                <Ellipse StrokeThickness="5" Opacity="0.28">
                     <Ellipse.Stroke>
                         <SolidColorBrush Color="{Binding ColorState.FOVColor}" />
                     </Ellipse.Stroke>
                 </Ellipse>
 
                 <!-- Main crisp ring -->
-                <Ellipse x:Name="Circle"
-                         Width="{Binding SliderSettings.ActualFovSize}"
-                         Height="{Binding SliderSettings.ActualFovSize}"
-                         StrokeThickness="1.75"
-                         IsHitTestVisible="False">
+                <Ellipse StrokeThickness="1.75">
                     <Ellipse.Stroke>
                         <SolidColorBrush Color="{Binding ColorState.FOVColor}" />
                     </Ellipse.Stroke>
                 </Ellipse>
 
                 <!-- Subtle dashed inner ring (reads better on busy scenes) -->
-                <Ellipse x:Name="DashRing"
-                         Width="{Binding SliderSettings.ActualFovSize}"
-                         Height="{Binding SliderSettings.ActualFovSize}"
-                         StrokeThickness="1"
-                         StrokeDashArray="3 5"
-                         Opacity="0.55"
-                         IsHitTestVisible="False">
+                <Ellipse StrokeThickness="1" StrokeDashArray="3 5" Opacity="0.55">
                     <Ellipse.Stroke>
                         <SolidColorBrush Color="{Binding ColorState.FOVColor}" />
                     </Ellipse.Stroke>
                 </Ellipse>
-            </Canvas>
+            </Grid>
         </Grid>
     </Grid>
 </Window>

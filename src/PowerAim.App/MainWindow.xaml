@@ -438,6 +438,20 @@
                                             <TextBlock Grid.Column="1" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Gamepad'}" FontFamily="Segoe UI Variable Text" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0,8,0" />
                                         </Grid>
                                     </Button>
+                                    <Button x:Name="MenuRemoteB"
+                                            Tag="RemoteMenu"
+                                            ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='RemoteControl'}"
+                                            Style="{StaticResource NavItemButton}"
+                                            Click="MenuSwitch">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="&#xE8AF;" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='RemoteControl'}" FontFamily="Segoe UI Variable Text" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0,8,0" />
+                                        </Grid>
+                                    </Button>
                                     <Button x:Name="Menu5B"
                                             Tag="Logs"
                                             ToolTip="{Binding Converter={StaticResource localeConverter}, ConverterParameter='Logs'}"
@@ -1413,6 +1427,14 @@
                         </ScrollViewer>
 
                         <visuality:MappingPage x:Name="MappingMenu" Visibility="Collapsed" />
+
+                        <ScrollViewer x:Name="RemoteMenu"
+                                      Visibility="Collapsed"
+                                      Padding="20,16,20,16"
+                                      VerticalScrollBarVisibility="Auto"
+                                      PanningMode="VerticalOnly">
+                            <uiLibrary:RemoteControlPanel />
+                        </ScrollViewer>
 
                         <Grid x:Name="TriggerEditPage" Visibility="Collapsed">
                             <Grid.RowDefinitions>

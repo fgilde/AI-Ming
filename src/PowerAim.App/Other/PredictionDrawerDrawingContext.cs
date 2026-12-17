@@ -69,18 +69,15 @@ namespace PowerAim.Other
                 DrawLine(dc, tracerStart, tracerEnd, color, 2);
             }
 
-            // Draw trigger head area if enabled
-            if (config.ToggleState.ShowTriggerHeadArea)
+            // The areas of the enabled triggers and the aim region in use, each in its own colour.
+            foreach (var area in EspAreas.Current(config))
             {
-                var headRelativeRect = AppConfig.Current.Triggers.FirstOrDefault(t => t is { Enabled: true, ExecutionIntersectionCheck: TriggerCheck.HeadIntersectingCenter })?.ExecutionIntersectionArea ?? RelativeRect.Default;
-
-                double headAreaWidth = rect.Width * headRelativeRect.WidthPercentage;
-                double headAreaHeight = rect.Height * headRelativeRect.HeightPercentage;
-                double headAreaLeft = rect.X + rect.Width * headRelativeRect.LeftMarginPercentage;
-                double headAreaTop = rect.Y + rect.Height * headRelativeRect.TopMarginPercentage;
-
-                var headAreaRect = new Rect(headAreaLeft, headAreaTop, headAreaWidth, headAreaHeight);
-                DrawRectangle(dc, headAreaRect, Colors.Green, borderThickness);
+                var areaRect = new Rect(
+                    rect.X + rect.Width * area.Area.LeftMarginPercentage,
+                    rect.Y + rect.Height * area.Area.TopMarginPercentage,
+                    rect.Width * area.Area.WidthPercentage,
+                    rect.Height * area.Area.HeightPercentage);
+                DrawRectangle(dc, areaRect, area.Color, borderThickness);
             }
 
             // Draw sizes if enabled

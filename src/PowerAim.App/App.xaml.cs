@@ -64,6 +64,10 @@ public partial class App : System.Windows.Application
         }
         if (AppConfig.Current?.ToggleState?.EnableDebugLogging == true)
             AppDebugLog.Enable(true, "startup");
+
+        // Remote control for control surfaces (off unless switched on in its page).
+        PowerAim.Remote.RemoteCatalog.LoadConfig = path => PowerAim.MainWindow.Instance?.LoadConfig(path);
+        PowerAim.Remote.RemoteServer.Instance.Apply();
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -74,6 +78,7 @@ public partial class App : System.Windows.Application
             try { PowerAim.AI.AutoPlay.DemonstrationStore.Instance.Save(PowerAim.AI.AutoPlay.DemonstrationStore.DefaultPath); }
             catch { /* best effort on shutdown */ }
         }
+        try { PowerAim.Remote.RemoteServer.Instance.Dispose(); } catch { }
         try { PowerAim.Input.RapidFireService.Instance.Stop(); } catch { }
         try { PowerAim.Input.InputSender.Shutdown(); } catch { }
         try { OcrService.Instance.Stop(); } catch { }
