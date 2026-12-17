@@ -47,19 +47,24 @@ one fixes that:
 
 The virtual pad itself can't be hidden.
 
-## Connect in the right order
+## The game reads the wrong controller {#controller-order}
 
 Windows hands out XInput slots in the order controllers appear, and most games only read the first
-one. So the virtual pad has to exist before your real controller is plugged in. That is why PowerAim
-shows this hint at startup, before it creates the virtual pad (untick **Show on Startup** to hide it):
+one. If your real controller got there before PowerAim's virtual pad, the game listens to the real
+one and ignores what PowerAim sends. You can put that right at any time on the **Gamepad** page,
+without restarting PowerAim or the game:
 
-1. Disconnect your real controller, then click **Continue**.
-2. Leave the send mode on **ViGEm** (the default; needs the ViGEmBus driver). The virtual pad takes
-   slot 1. If you use another mode, switch it on the Gamepad page while the pad is still unplugged.
-3. Plug the controller back in: it gets slot 2 and is mirrored into the virtual pad.
-4. Check that it carries the **Sync** tag in the list (or pick **Use for sync**), then start the game.
+1. **Switch your real controller off** (unplug it, or turn Bluetooth off).
+2. Set **Send Command Mode** to **None**. The virtual pad is removed, and the game normally reports
+   that no controller is connected.
+3. Set **Send Command Mode** back to the mode you use, for example **ViGEm**. The virtual pad comes
+   back as the only controller, so it takes the first slot and the game picks it up again.
+4. **Switch your real controller back on.** It lands in a later slot and PowerAim mirrors it into the
+   virtual pad.
+5. Only if your sticks and buttons do nothing in the game: find the real controller in the list and
+   click **Use for sync**. Normally PowerAim picks it by itself and shows the **Sync** tag on it.
 
-![Startup hint on controller order](../images/startup-controller-hint.png)
+The **Game uses the wrong controller?** button at the top of the Gamepad page opens these steps.
 
 ## Make games use the virtual pad
 

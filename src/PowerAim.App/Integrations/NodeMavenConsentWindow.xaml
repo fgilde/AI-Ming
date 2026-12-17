@@ -1,0 +1,70 @@
+<!-- Compiled only with EnableNodeMaven=true (see PowerAim.App.csproj). -->
+<Window x:Class="PowerAim.Integrations.NodeMavenConsentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" SizeToContent="Height" Width="580" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text">
+    <!-- The margin leaves room for the shadow of the borderless window. -->
+    <Border Margin="20" CornerRadius="12" BorderThickness="1"
+            Background="{DynamicResource FluentSurface1}" BorderBrush="{DynamicResource FluentStroke}"
+            MouseLeftButtonDown="Drag">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="26" ShadowDepth="6" Opacity="0.4" Direction="270" Color="Black" />
+        </Border.Effect>
+        <StackPanel Margin="28,26,28,24">
+            <DockPanel Margin="0,0,0,16">
+                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource FluentAccent}"
+                        DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,14,0">
+                    <TextBlock Text="&#xEB52;" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="18"
+                               Foreground="{DynamicResource FluentAccentForeground}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="HeadlineText" FontFamily="Segoe UI Variable Display" FontSize="20"
+                           FontWeight="SemiBold" Foreground="{DynamicResource FluentTextPrimary}"
+                           TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <TextBlock x:Name="IntroText" FontSize="14" LineHeight="21" TextWrapping="Wrap"
+                       Foreground="{DynamicResource FluentTextSecondary}" Margin="0,0,0,16" />
+
+            <ItemsControl x:Name="PointsList" Margin="0,0,0,18" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="&#xE73E;" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="{DynamicResource FluentAccent}" DockPanel.Dock="Left" Margin="2,3,12,0" />
+                            <TextBlock Text="{Binding}" FontSize="14" LineHeight="20" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource FluentTextPrimary}" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border CornerRadius="8" Padding="14,12" BorderThickness="1" Margin="0,0,0,22"
+                    Background="{DynamicResource FluentSurface2}" BorderBrush="{DynamicResource FluentStroke}">
+                <StackPanel>
+                    <TextBlock x:Name="RequiredCaption" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource FluentTextTertiary}" Margin="0,0,0,6" />
+                    <TextBlock x:Name="RequiredText" FontSize="12.5" LineHeight="18" TextWrapping="Wrap"
+                               Foreground="{DynamicResource FluentTextSecondary}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Both buttons share one style and one size, and neither is the default: NodeMaven requires
+                 accept and decline to carry equal weight, with nothing pre-selected. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="DeclineButton" Grid.Column="0" Height="40" FontSize="14" FontWeight="SemiBold"
+                        Style="{DynamicResource FluentStandardButton}" Click="Decline_Click" />
+                <Button x:Name="AcceptButton" Grid.Column="2" Height="40" FontSize="14" FontWeight="SemiBold"
+                        Style="{DynamicResource FluentStandardButton}" Click="Accept_Click" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

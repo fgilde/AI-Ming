@@ -1,6 +1,9 @@
 param(
     [string]$version,
-    [string]$incVersion
+    [string]$incVersion,
+    # Opt-in NodeMaven bandwidth sharing in this build, for a one-off. The permanent switch is
+    # $EnableNodeMavenByDefault below.
+    [switch]$EnableNodeMaven
 )
 
 # Call this script with "powershell -ExecutionPolicy Bypass -File .\tools\build.ps1" (works from any folder)
@@ -8,6 +11,24 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $repoRoot  = Split-Path -Parent $scriptDir
 $outputDir = Join-Path $repoRoot "publish"
 $solutionPath = Join-Path $repoRoot "PowerAim.sln"
+
+# Set to $true to build EVERY release of this script with NodeMaven, here and on GitHub, without passing
+# -EnableNodeMaven. Leave it $false until the feature is tested.
+$EnableNodeMavenByDefault = $false
+if ($EnableNodeMavenByDefault) { $EnableNodeMaven = $true }
+
+# With NodeMaven: a self-contained NuGet config adds the private feed; its token comes from the
+# environment, never from a file (same rule as the signing secrets above).
+$nugetConfig = Join-Path $scriptDir "nuget.nodemaven.config"
+if ($EnableNodeMaven) {
+    # On GitHub the workflow passes its own token. On a dev machine use the one gh is logged in with.
+    if (-not $env:NODEMAVEN_FEED_TOKEN -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+        $env:NODEMAVEN_FEED_TOKEN = (& gh auth token 2>$null)
+    }
+    if (-not $env:NODEMAVEN_FEED_TOKEN) {
+        throw "NodeMaven build: no token for the private package feed. Log in with 'gh auth login' or set NODEMAVEN_FEED_TOKEN."
+    }
+}
 
 # ---------------------------------------------------------------------------------------------
 # Code signing
@@ -187,6 +208,11 @@ function Build-ProjectWithCuda {
         "-p:IsCuda=$isCudaValue",
         '-o', $publishDir
     )
+
+    # Opt-in: compile the NodeMaven integration and restore its packages from the private feed.
+    if ($EnableNodeMaven) {
+        $commonArgs += @('-p:EnableNodeMaven=true', '--configfile', $nugetConfig)
+    }
 
     dotnet clean $solutionPath --configuration Release
 

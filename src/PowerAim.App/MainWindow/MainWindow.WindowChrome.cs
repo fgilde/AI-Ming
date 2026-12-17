@@ -13,7 +13,6 @@ public partial class MainWindow
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         _ = CheckUpdate(false);
-        KnownIssuesDialog.ShowIf(this);
         //SetupWizard.ShowIfFirstRun(this);
         AboutSpecs.Content =
             $"{GetProcessorName()} • {GetVideoControllerName()} • {GetFormattedMemorySize()}GB RAM";
@@ -98,12 +97,13 @@ public partial class MainWindow
             var psi = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = exe,
+                Arguments = App.RestartArgument,
                 UseShellExecute = true,
                 Verb = "runas",
             };
             System.Diagnostics.Process.Start(psi);
             // Quit the unelevated instance so we don't have two running side by side.
-            Application.Current.Shutdown();
+            ExitApp();
         }
         catch (System.ComponentModel.Win32Exception)
         {

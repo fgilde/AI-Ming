@@ -103,7 +103,7 @@ public static class StoreConfig
     [
         ("DropdownState", ["MouseMovementMethod", "GamepadSendMode", "GamepadProcess", "OverlayDrawingMethod"]),
         ("AISettings", ["InferenceGpuDeviceId", "PreferredExecutionProvider", "Precision"]),
-        ("ToggleState", ["UITopMost", "HideUIFromCapture", "ShowHelpTexts", "ShowToggleNotifications", "AutoHideController", "LGHubMouseMovement"]),
+        ("ToggleState", ["UITopMost", "CloseToTray", "HideUIFromCapture", "ShowHelpTexts", "ShowToggleNotifications", "AutoHideController", "LGHubMouseMovement"]),
         ("SliderSettings", ["MaxInferenceFPS"]),
     ];
 

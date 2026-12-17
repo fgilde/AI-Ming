@@ -53,6 +53,10 @@ jobs:
         # With a certificate present, a build that cannot sign must fail rather than upload
         # unsigned binaries to the release.
         SIGN_REQUIRED: ${{ env.HAS_SIGNING_CERT == 'true' && '1' || '' }}
+        # Only used when build.ps1 has $EnableNodeMavenByDefault = $true: this run's own token reads
+        # the private NodeMavenGilde packages. For that, each of the two packages must list this
+        # repository under its settings > "Manage Actions access" (role Read). No PAT needed.
+        NODEMAVEN_FEED_TOKEN: ${{ github.token }}
       run: powershell -ExecutionPolicy Bypass -File ./tools/build.ps1 -version ${{ github.event.release.tag_name }}
 
     # Never leave the private key on the runner, not even on a failed build.

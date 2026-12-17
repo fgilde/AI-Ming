@@ -33,7 +33,11 @@ The most common cause. Symptoms:
 - Camera stays still
 - Sometimes camera drifts back toward center if you nudge the real stick
 
-**Fix: cloak the physical controller.** Two paths:
+**Try this first: put the controllers in the right order.** It needs no extra driver and takes a few
+seconds on the Gamepad page. See
+[The game reads the wrong controller]({{ '/features/controller-overview/#controller-order' | relative_url }}).
+
+**If the game still reads both: cloak the physical controller.** Two paths:
 
 #### Option A: HidHide
 

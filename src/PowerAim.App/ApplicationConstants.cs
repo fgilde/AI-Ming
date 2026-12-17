@@ -50,6 +50,9 @@ public class ApplicationConstants : Constants
     public const string DocsUrl = "https://fgilde.github.io/AI-Ming/documentation/";
     public static Uri DocsUri = new Uri(DocsUrl);
 
+    /// <summary>Docs section on getting a game to read the virtual pad; opened from the Gamepad page.</summary>
+    public const string ControllerOrderHelpUrl = "https://poweraim.de/features/controller-overview/#controller-order";
+
     /// <summary>
     ///     Contact + support page on the website. Used as the fallback when the embedded GildeConnect
     ///     widgets can't run (no WebView2 runtime, no network) — the same forms live there.

@@ -112,6 +112,8 @@ public partial class MainWindow
         SizeChanged += (_, _) => _configLabelOverlay?.Reposition();
         StateChanged += (_, _) => _configLabelOverlay?.Reposition();
         Activated += (_, _) => _configLabelOverlay?.Reposition();
+        IsVisibleChanged += (_, _) => _configLabelOverlay?.Reposition();
+        InitTray();
         Closed += (_, _) => { _configLabelOverlay?.Close(); _configLabelOverlay = null; };
     }
 

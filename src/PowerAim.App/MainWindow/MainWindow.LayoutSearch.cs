@@ -125,8 +125,11 @@ public partial class MainWindow
         Sidebar.BeginAnimation(FrameworkElement.WidthProperty, anim);
     }
 
-    private void Window_Closing(object sender, CancelEventArgs e)
+    // Cleanup runs on Closed, not Closing: Closing may only send the window to the tray (MainWindow.Tray.cs),
+    // and an app shutdown ignores that cancel, so this is the one place every real exit passes.
+    private void Window_Closed(object? sender, EventArgs e)
     {
+        _tray?.Dispose();
         _magnifier?.Dispose();
         _fileManager.Dispose();
         FileManager.AIManager?.Dispose();
@@ -140,9 +143,6 @@ public partial class MainWindow
         Application.Current.Shutdown();
     }
 
-    private void Exit_Click(object sender, RoutedEventArgs e)
-    {
-        Application.Current.Shutdown();
-    }
+    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
 
 }

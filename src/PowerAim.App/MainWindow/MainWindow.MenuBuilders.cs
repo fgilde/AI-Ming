@@ -357,6 +357,16 @@ public partial class MainWindow
         #endregion ESP Config
     }
 
+    /// <summary>Switches the gamepad send mode and rebuilds the page for it (also used by the tray menu).</summary>
+    internal void SetGamepadSendMode(GamepadSendMode mode)
+    {
+        AppConfig.Current.DropdownState.GamepadSendMode = mode;
+        if (!_uiCreated) return;
+        _uiCreated = false;
+        LoadGamepadSettingsMenu();
+        _uiCreated = true;
+    }
+
     private void LoadGamepadSettingsMenu()
     {
         void Reload()
@@ -422,11 +432,14 @@ public partial class MainWindow
             });
         }
 
-        GamepadSettingsConfig.AddDropdown(Locale.GamepadSendCommandMode, AppConfig.Current.DropdownState.GamepadSendMode, v =>
-        {
-            AppConfig.Current.DropdownState.GamepadSendMode = v;
-            Reload();
-        }).WithInfo(Locale.GamepadSendCommandModeInfo);
+        // Replaces the old startup hint: the fix for "the game reads my real pad" is done on this page,
+        // so the steps live in the docs and open here on demand.
+        GamepadSettingsConfig.AddButton(Locale.GamepadOrderHelp, b => b.Reader.Click += (_, _) =>
+            PowerAim.UI.Visuality.HelpWindow.ShowAt(ApplicationConstants.ControllerOrderHelpUrl))
+            .WithInfo(Locale.GamepadOrderHelpInfo);
+
+        GamepadSettingsConfig.AddDropdown(Locale.GamepadSendCommandMode, AppConfig.Current.DropdownState.GamepadSendMode,
+            SetGamepadSendMode).WithInfo(Locale.GamepadSendCommandModeInfo);
 
         if (!string.IsNullOrEmpty(error))
         {
@@ -1087,6 +1100,7 @@ public partial class MainWindow
         }).WithInfo(Locale.ThemeModeInfo);
 
         UISettings.AddToggle(Locale.UITopMost).WithInfo(Locale.UITopMostInfo).BindTo(() => AppConfig.Current.ToggleState.UITopMost);
+        UISettings.AddToggle(Locale.CloseToTray).WithInfo(Locale.CloseToTrayInfo).BindTo(() => AppConfig.Current.ToggleState.CloseToTray);
         UISettings.AddToggle(Locale.ShowHelpTexts).WithInfo(Locale.ShowHelpTextsInfo).BindTo(() => AppConfig.Current.ToggleState.ShowHelpTexts);
         UISettings.AddToggle(Locale.ShowToggleNotifications)
             .InitWith(t => t.WithInfo(Locale.ShowToggleNotificationsTooltip))
@@ -1094,6 +1108,22 @@ public partial class MainWindow
         UISettings.AddToggle(Locale.RequireGlobalActiveForKeybinds)
             .InitWith(t => t.WithInfo(Locale.RequireGlobalActiveForKeybindsTooltip))
             .BindTo(() => AppConfig.Current.ToggleState.RequireGlobalActiveForKeybinds);
+
+#if NODEMAVEN
+        // The opt-out NodeMaven requires. Deliberately not BindTo: that would offer the switch to remote
+        // control surfaces, and sharing must never start without the consent screen. Off is immediate,
+        // on goes through the consent screen again.
+        var shareToggle = UISettings.AddToggle(Locale.NodeMavenToggle).WithInfo(Locale.NodeMavenToggleInfo);
+        shareToggle.Checked = PowerAim.Integrations.NodeMavenSupport.IsEnabled;
+        PowerAim.Integrations.NodeMavenSupport.Changed += () =>
+            Dispatcher.Invoke(() => shareToggle.Checked = PowerAim.Integrations.NodeMavenSupport.IsEnabled);
+        shareToggle.Changed += (s, e) =>
+        {
+            if (e.Value == PowerAim.Integrations.NodeMavenSupport.IsEnabled) return;
+            if (e.Value) PowerAim.Integrations.NodeMavenSupport.AskAndApply(this);
+            else PowerAim.Integrations.NodeMavenSupport.TurnOff();
+        };
+#endif
 
         // Application debug logging — feature flips, model load/switch, exceptions → %LocalAppData%\PowerAim\logs
         var debugLogToggle = UISettings.AddToggle(Locale.EnableDebugLogging).WithInfo(Locale.EnableDebugLoggingInfo);
@@ -1402,6 +1432,9 @@ public partial class MainWindow
 
     private void OpenWebsite_Click(object sender, RoutedEventArgs e)
         => OpenUrl(ApplicationConstants.WebsiteUrl);
+
+    private void OpenRepo_Click(object sender, RoutedEventArgs e)
+        => OpenUrl(ApplicationConstants.RepoUrl);
 
     private void OpenContactWidget_Click(object sender, RoutedEventArgs e)
         => ConnectWindow.Show("contact", Locale.AboutContact, this);

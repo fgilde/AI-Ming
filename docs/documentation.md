@@ -49,4 +49,10 @@ key. See **[Keybinds & Hotkeys]({{ '/configuration/keybinds-hotkeys' | relative_
 - **[Configuration]({{ '/configuration/' | relative_url }})**: settings, the config file, keybinds and per-game profiles.
 - **[Advanced]({{ '/advanced/' | relative_url }})**: architecture and localization.
 
+## Like PowerAim? Leave a star
+
+PowerAim is built in spare time and costs nothing. If it is useful to you, a star on
+**[GitHub](https://github.com/fgilde/AI-Ming)** takes two seconds, costs nothing and helps other
+people find the project.
+
 Looking for downloads and the changelog? Head to the **[main site]({{ '/' | relative_url }})**.

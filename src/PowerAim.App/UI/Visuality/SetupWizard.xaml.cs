@@ -19,7 +19,7 @@ namespace PowerAim.UI.Visuality;
 ///     calibration → optional anti-recoil pattern. Each step is a sub-panel within this single
 ///     dialog; <see cref="_currentStep"/> drives visibility.
 ///     <para>
-///     Trigger pattern mirrors <see cref="KnownIssuesDialog"/>: <see cref="ShowIfFirstRun"/> is
+///     <see cref="ShowIfFirstRun"/> is
 ///     called from <c>MainWindow.Window_Loaded</c>, checks the persisted <see cref="WindowSettings.ShouldShow"/>
 ///     flag, and only opens on first run (or when the user explicitly invokes "Open Setup
 ///     Wizard" from the help / about page).
@@ -312,7 +312,7 @@ public partial class SetupWizard : BaseDialog
 
     /// <summary>
     ///     Honour the footer "don't show again" tick: persist via the same
-    ///     <see cref="WindowSettingsManager"/> KnownIssuesDialog uses, scoped by dialog type.
+    ///     <see cref="WindowSettingsManager"/> the other dialogs use, scoped by dialog type.
     /// </summary>
     private void DontShowAgain_Click(object sender, RoutedEventArgs e)
     {

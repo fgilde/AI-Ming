@@ -98,7 +98,7 @@ public abstract class BaseDialog : Window, INotifyPropertyChanged
     protected string GetSettingsFilePath()
     {
         var dialogType = GetType().Name;
-        var folderPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PowerAim");
+        var folderPath = Path.Combine(PowerAim.Config.AppConfig.ProfileRoot(), "PowerAim");
         Directory.CreateDirectory(folderPath);
         return Path.Combine(folderPath, $"{dialogType}_WindowSettings.bin");
     }

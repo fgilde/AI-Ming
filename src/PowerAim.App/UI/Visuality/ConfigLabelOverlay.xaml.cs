@@ -37,7 +37,7 @@ namespace PowerAim.UI.Visuality
         public void Reposition()
         {
             if (_owner == null) return;
-            if (_owner.WindowState == WindowState.Minimized)
+            if (_owner.WindowState == WindowState.Minimized || !_owner.IsVisible)
             {
                 Visibility = Visibility.Collapsed;
                 return;

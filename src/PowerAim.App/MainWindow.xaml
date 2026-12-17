@@ -24,7 +24,8 @@
         Background="{StaticResource FluentSurface1}"
         Icon="PowerAim.ico"
         Loaded="Window_Loaded"
-        Closing="Window_Closing">
+        Closing="Window_Closing"
+        Closed="Window_Closed">
     <WindowChrome.WindowChrome>
         <WindowChrome ResizeBorderThickness="6"
                       CaptionHeight="0"
@@ -1102,11 +1103,6 @@
                                                     Style="{StaticResource FluentAccentButton}"
                                                     MinWidth="140"
                                                     Click="CheckForUpdates_Click" />
-                                            <Button Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='ShowKnownIssues'}"
-                                                    Style="{StaticResource FluentStandardButton}"
-                                                    MinWidth="140"
-                                                    Margin="8,0,0,0"
-                                                    Click="ShowKnownIssues_Click" />
                                             <Button x:Name="OpenWebsite"
                                                     Content="poweraim.de"
                                                     Style="{StaticResource FluentStandardButton}"
@@ -1158,6 +1154,30 @@
                                                     VerticalAlignment="Center"
                                                     Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AboutContactAction'}"
                                                     Click="OpenContactWidget_Click" />
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AboutStar'}"
+                                                           FontFamily="Segoe UI Variable Text"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource FluentTextPrimary}" />
+                                                <TextBlock Text="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AboutStarHint'}"
+                                                           FontFamily="Segoe UI Variable Small"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap"
+                                                           Foreground="{StaticResource FluentTextSecondary}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource FluentStandardButton}"
+                                                    MinWidth="150"
+                                                    VerticalAlignment="Center"
+                                                    Content="{Binding Converter={StaticResource localeConverter}, ConverterParameter='AboutStarAction'}"
+                                                    Click="OpenRepo_Click" />
                                         </Grid>
 
                                         <Grid>

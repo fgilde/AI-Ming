@@ -27,11 +27,6 @@ public partial class MainWindow
         OutputTextBox.Clear();
     }
 
-    private void ShowKnownIssues_Click(object sender, RoutedEventArgs e)
-    {
-        KnownIssuesDialog.ShowIf(this, true);
-    }
-
     private void UIElement_OnMouseDown(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;

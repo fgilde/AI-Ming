@@ -466,9 +466,19 @@ public class AppConfig : BaseSettings
         File.WriteAllText(file, path);
     }
 
+    /// <summary>
+    ///     Root of the per-user state (last config, window settings, remote control, ...). Setting the
+    ///     environment variable POWERAIM_PROFILE_DIR redirects it, so a test run can start like a first
+    ///     install without touching the real profile.
+    /// </summary>
+    internal static string ProfileRoot() =>
+        Environment.GetEnvironmentVariable("POWERAIM_PROFILE_DIR") is { Length: > 0 } dir
+            ? dir
+            : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+
     internal static string AppSettingsPath()
     {
-        var folderPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AI-M");
+        var folderPath = System.IO.Path.Combine(ProfileRoot(), "AI-M");
         Directory.CreateDirectory(folderPath);
         return folderPath;
     }

@@ -47,6 +47,9 @@
   <PropertyGroup>
     <IsCuda>false</IsCuda>
     <UseWinAnonymizer>false</UseWinAnonymizer>
+    <!-- Opt-in NodeMaven bandwidth sharing. OFF by default: nothing is referenced, compiled or shown.
+         Turn it on per build with -p:EnableNodeMaven=true (needs the private NodeMavenGilde feed). -->
+    <EnableNodeMaven>false</EnableNodeMaven>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(IsCuda)' == 'true'">
@@ -54,6 +57,11 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(UseWinAnonymizer)' == 'true'">
     <DefineConstants>$(DefineConstants);UseWinAnonymizer</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EnableNodeMaven)' == 'true'">
+    <DefineConstants>$(DefineConstants);NODEMAVEN</DefineConstants>
+    <!-- Restored from the private GitHub Packages feed (nuget.pkg.github.com/fgilde). Configure that
+         source with auth once per machine (credentials stay out of the repo); see NodeMavenGilde/README.md. -->
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -73,11 +81,9 @@
   <ItemGroup>
     <None Remove="PowerAim.ico" />
     <None Remove="PowerAim.png" />
-    <None Remove="KnownIssues.md" />
   </ItemGroup>
   <ItemGroup>
     <!-- Name read by App.ReadEmbeddedResource ("PowerAim." + name), independent of the project name. -->
-    <EmbeddedResource Include="KnownIssues.md" LogicalName="PowerAim.KnownIssues.md" />
     <EmbeddedResource Include="..\..\store\catalog.json" LogicalName="PowerAim.StoreCatalog.json" Link="Resources\store-catalog.json" />
   </ItemGroup>
   <ItemGroup>
@@ -106,6 +112,14 @@
 
   <ItemGroup Condition="'$(UseWinAnonymizer)' == 'true'">
     <PackageReference Include="WinAnonymizer.Native" Version="0.1.0" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableNodeMaven)' == 'true'">
+    <PackageReference Include="NodeMavenGilde" Version="0.1.3" />
+  </ItemGroup>
+  <!-- Without the switch the consent screen is not even compiled (its code-behind is #if NODEMAVEN). -->
+  <ItemGroup Condition="'$(EnableNodeMaven)' != 'true'">
+    <Page Remove="Integrations\NodeMavenConsentWindow.xaml" />
   </ItemGroup>
 
   <ItemGroup>

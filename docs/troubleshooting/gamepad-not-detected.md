@@ -64,8 +64,9 @@ If the virtual panel never reacts:
 
 ### 5. Game sees my controller but inputs are wrong
 
-The game is probably reading **both** your real and virtual controller. Two fixes:
+The game is probably reading your real controller first, or **both** your real and virtual one. Fixes:
 
+- **Controller order**: make the virtual pad the first one. See [The game reads the wrong controller]({{ '/features/controller-overview/#controller-order' | relative_url }}).
 - **HidHide**: cloak the real controller. See [Hidden Controllers]({{ '/features/hidden-controllers' | relative_url }}).
 - **Device disable**: disable the real device temporarily. Also in Hidden Controllers.
 

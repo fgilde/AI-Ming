@@ -35,6 +35,16 @@ public partial class HelpPanel : UserControl
         }
     }
 
+    /// <summary>Page to open first. Set it before the panel loads; afterwards use <see cref="Navigate"/>.</summary>
+    public string StartUrl { get; set; } = ApplicationConstants.DocsUrl;
+
+    /// <summary>Opens a docs page, now if the browser is up, otherwise as soon as it is.</summary>
+    public void Navigate(string url)
+    {
+        StartUrl = url;
+        try { if (Web?.CoreWebView2 != null) Web.Source = new Uri(url); } catch { /* shown on next load */ }
+    }
+
     public HelpPanel()
     {
         InitializeComponent();
@@ -74,8 +84,8 @@ public partial class HelpPanel : UserControl
                     HideStatus();
             };
 
-            Web.Source = new Uri(ApplicationConstants.DocsUrl);
-            UrlBox.Text = ApplicationConstants.DocsUrl;
+            Web.Source = new Uri(StartUrl);
+            UrlBox.Text = StartUrl;
         }
         catch (Exception ex)
         {

@@ -302,6 +302,13 @@ public class ToggleState : BaseSettings
         set => SetField(ref field, value);
     } = true;
 
+    /// <summary>Closing the main window only hides it in the tray; the tray menu has the real exit.</summary>
+    public bool CloseToTray
+    {
+        get;
+        set => SetField(ref field, value);
+    } = true;
+
     public bool UITopMost
     {
         get;

@@ -19,8 +19,53 @@ public partial class App : System.Windows.Application
         Logs.Push(s);
     }
     
+    /// <summary>Passed by "restart as admin": the new process starts while the old one is still closing.</summary>
+    internal const string RestartArgument = "--restart";
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(int processId);
+
+    private static EventWaitHandle? _instanceSignal;
+
+    /// <summary>
+    ///     One instance per install folder. A second start tells the running one to show its window (it may sit
+    ///     in the tray) and ends before anything is initialised.
+    /// </summary>
+    private void EnsureSingleInstance(string[] args)
+    {
+        try
+        {
+            // Named after the install folder: another copy (a debug build next to the installed one) still runs.
+            var name = @"Local\" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToUpperInvariant())))[..32];
+            // The user's own SID gets access explicitly; otherwise a normal start could not signal an instance
+            // that runs as admin.
+            var security = new System.Security.AccessControl.EventWaitHandleSecurity();
+            security.AddAccessRule(new System.Security.AccessControl.EventWaitHandleAccessRule(
+                System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+                System.Security.AccessControl.EventWaitHandleRights.FullControl,
+                System.Security.AccessControl.AccessControlType.Allow));
+            var signal = _instanceSignal = EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, name, out bool first, security);
+            if (!first && !args.Contains(RestartArgument))
+            {
+                AllowSetForegroundWindow(-1); // this start has the user's focus; let the running instance take it
+                signal.Set();
+                Environment.Exit(0);
+            }
+            new Thread(() =>
+            {
+                while (signal.WaitOne())
+                    Dispatcher.BeginInvoke(() => PowerAim.MainWindow.Instance?.ShowFromTray());
+            }) { IsBackground = true }.Start();
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or WaitHandleCannotBeOpenedException)
+        {
+            // Without the signal the app simply starts as before.
+        }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        EnsureSingleInstance(e.Args);
         base.OnStartup(e);
         Log("Starting...");
         PowerAim.Class.Native.TimerResolution.Raise();
@@ -31,11 +76,6 @@ public partial class App : System.Windows.Application
 #endif
 
         ThemeManager.Initialize();
-        // Before anything creates the virtual pad: the controller order decides which pad games read.
-        ShutdownMode = ShutdownMode.OnExplicitShutdown; // the hint is the only window yet — closing it must not end the app
-        PowerAim.UI.Visuality.GamepadOrderHintDialog.ShowIfWanted();
-        MainWindow = null; // let the real main window claim it
-        ShutdownMode = ShutdownMode.OnLastWindowClose;
         // Boot the OCR sampler — it ticks whenever OcrSettings.Enabled is true and
         // gracefully no-ops when no regions are configured or eng.traineddata is missing.
         OcrService.Instance.Start();
@@ -68,6 +108,13 @@ public partial class App : System.Windows.Application
         // Remote control for control surfaces (off unless switched on in its page).
         PowerAim.Remote.RemoteCatalog.LoadConfig = path => PowerAim.MainWindow.Instance?.LoadConfig(path);
         PowerAim.Remote.RemoteServer.Instance.Apply();
+
+#if NODEMAVEN
+        // Opt-in bandwidth sharing. Deferred until the main window is up so the consent screen has an
+        // owner. Shown once; shares only if the user agrees. Compiled only when EnableNodeMaven=true.
+        Dispatcher.BeginInvoke(new Action(() => PowerAim.Integrations.NodeMavenSupport.Initialize()),
+            System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+#endif
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -79,6 +126,9 @@ public partial class App : System.Windows.Application
             catch { /* best effort on shutdown */ }
         }
         try { PowerAim.Remote.RemoteServer.Instance.Dispose(); } catch { }
+#if NODEMAVEN
+        try { PowerAim.Integrations.NodeMavenSupport.Shutdown(); } catch { }
+#endif
         try { PowerAim.Input.RapidFireService.Instance.Stop(); } catch { }
         try { PowerAim.Input.InputSender.Shutdown(); } catch { }
         try { OcrService.Instance.Stop(); } catch { }
