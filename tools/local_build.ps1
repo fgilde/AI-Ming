@@ -22,7 +22,8 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $repoRoot  = Split-Path -Parent $scriptDir
 if (-not $BuildScript) { $BuildScript = Join-Path $scriptDir "build.ps1" }
 if (-not $PublishDir)  { $PublishDir  = Join-Path $repoRoot "publish" }
-$keepDir  = Join-Path $PublishDir ".kept_bin"
+# Next to the publish folder, not in it: build.ps1 deletes the whole publish folder.
+$keepDir  = Join-Path (Split-Path -Parent $PublishDir) ".kept_bin"
 $variants = @("cuda", "directml")
 
 # A running app holds its files open: the build could then only half empty the folder.
