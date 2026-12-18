@@ -16,6 +16,8 @@ namespace PowerAim.Launcher;
 /// </summary>
 public static class ExecutableManager
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(int processId);
+
     private const int RandomNameLength = 8;
     private const int StateSchemaVersion = 1;
 
@@ -125,6 +127,12 @@ public static class ExecutableManager
         var workingDirectory = Path.GetDirectoryName(exe);
         if (string.IsNullOrEmpty(workingDirectory))
             return "Could not determine the app's working directory.";
+
+        // Already running (maybe hidden in the tray): a fresh start would only hand over to it and exit,
+        // which left the launcher waiting on a process that is gone. Show the running one instead.
+        AllowSetForegroundWindow(-1);
+        if (SingleInstance.TrySignal(workingDirectory))
+            return null;
 
         var launcherPath = Process.GetCurrentProcess().MainModule?.FileName ?? string.Empty;
         var state = ReadState(launcherPath) ?? new LauncherState();

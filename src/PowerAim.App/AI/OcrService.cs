@@ -218,6 +218,10 @@ public sealed class OcrService : INotifyPropertyChanged, IDisposable
         try
         {
             _engine?.Dispose();
+            // Single-file publish: Assembly.Location is empty and Tesseract's loader then throws
+            // ArgumentNullException in Path.Combine before it ever looks next to the exe. The
+            // custom search path is checked first, so point it at the exe folder (holds x64\).
+            TesseractEnviornment.CustomSearchPath ??= AppContext.BaseDirectory;
             _engine = new TesseractEngine(dataPath, "eng", EngineMode.LstmOnly);
             if (settings.UseUserDefinedDpi)
             {

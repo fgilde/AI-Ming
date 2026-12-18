@@ -35,8 +35,7 @@ public partial class App : System.Windows.Application
         try
         {
             // Named after the install folder: another copy (a debug build next to the installed one) still runs.
-            var name = @"Local\" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToUpperInvariant())))[..32];
+            var name = PowerAim.Core.SingleInstance.EventName(AppContext.BaseDirectory);
             // The user's own SID gets access explicitly; otherwise a normal start could not signal an instance
             // that runs as admin.
             var security = new System.Security.AccessControl.EventWaitHandleSecurity();
